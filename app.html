@@ -1,0 +1,876 @@
+<title>Hausaufgaben-Coach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, für Kinder 8–13 und ihre Eltern, ruhig und ermutigend
+   IDEA die Tipp-Treppe: jede Stufe hilft ein Stück, hochsteigen muss das Kind selbst
+   PICTURE Startseite: Treppe Frage → Tipp 1 → Tipp 2 → Tipp 3 → Fahne; im Coach: das Rechenheft (Spaltengitter, Bruchstriche, Satz mit Lücke) groß
+   COLOUR Kompass Dark: Nachtblau-Grund, helle Tinte; Mathe Blau, Rechtschreibung Grün, Grammatik Gold, Eltern Violett, Übung Rot
+   TYPE JetBrains Mono für Überschriften und Ziffern + Inter für Text
+   LAYOUT Laptop: Seitenleiste mit Suche + Bento-Kacheln; Coach zweispaltig (Heft links, Gespräch rechts). Handy: alles untereinander, Heft oben */
+:root{color-scheme:light;--bg:#eef2f7;--bg2:#e4eaf2;--panel:#ffffff;--panel2:#f4f7fb;--line:#d3dce8;--ink:#0c1520;--mute:#556476;--m:#1f6fd1;--r:#0c8f5c;--g:#9a6a00;--e:#6f45d1;--u:#d23a3a;--ok:#0c8f5c;--bad:#c83232;--shadow:0 1px 0 rgba(10,20,40,.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#090d12;--bg2:#0d131a;--panel:#111821;--panel2:#16202b;--line:#223041;--ink:#e8eef6;--mute:#8e9cad;--m:#5aa9ff;--r:#3ddc97;--g:#f4c152;--e:#b892ff;--u:#ff6b6b;--ok:#3ddc97;--bad:#ff7a7a;--shadow:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#090d12;--bg2:#0d131a;--panel:#111821;--panel2:#16202b;--line:#223041;--ink:#e8eef6;--mute:#8e9cad;--m:#5aa9ff;--r:#3ddc97;--g:#f4c152;--e:#b892ff;--u:#ff6b6b;--ok:#3ddc97;--bad:#ff7a7a;--shadow:none}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+h1,h2,h3{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px,env(safe-area-inset-right,0px)) 10px max(4vw,16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.brand b{font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;color:var(--mute);line-height:1.2}
+.theme{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.theme button{border:0;background:none;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--mute);min-height:36px;white-space:nowrap}
+.theme button[aria-pressed=true]{background:var(--panel2);color:var(--ink);font-weight:600}
+.shell{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto}
+.side{display:none}
+main{padding:20px max(4vw,16px,env(safe-area-inset-right,0px)) 48px max(4vw,16px,env(safe-area-inset-left,0px))}
+@media(min-width:1100px){.shell{grid-template-columns:270px minmax(0,1fr)}.side{display:block;position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);overflow:auto;padding:20px 8px 20px 24px;border-right:1px solid var(--line)}}
+.side input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:15px}
+.side h4{font:700 12px "JetBrains Mono",monospace;color:var(--mute);margin:18px 0 6px}
+.side a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}
+.side a:hover{background:var(--panel2)}
+.side a span{color:var(--mute);font-size:12px;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;padding:28px;align-items:stretch}
+.hero h1{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.hero p{color:var(--mute);margin:14px 0 0;max-width:46ch}
+.rule3{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.rule3 span{font-size:13px;padding:6px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.today{display:flex;gap:22px;margin-top:20px;flex-wrap:wrap}
+.today div{font-size:13px;color:var(--mute)}
+.today b{display:block;font:800 28px "JetBrains Mono",monospace;color:var(--ink)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end;min-height:230px;position:relative;padding-top:56px}
+.stair{border-radius:12px 12px 4px 4px;padding:10px;display:flex;flex-direction:column;justify-content:flex-start;font-size:12px;line-height:1.3;color:var(--ink);border:1px solid var(--line)}
+.stair b{font:800 14px "JetBrains Mono",monospace;display:block;margin-bottom:3px}
+.stair.s1{height:34%;background:var(--panel2)}
+.stair.s2{height:52%;background:color-mix(in srgb,var(--m) 16%,var(--panel))}
+.stair.s3{height:72%;background:color-mix(in srgb,var(--m) 28%,var(--panel))}
+.stair.s4{height:92%;background:color-mix(in srgb,var(--m) 42%,var(--panel))}
+.flag{position:absolute;right:6px;top:0;display:flex;align-items:center;gap:8px;font:700 13px "JetBrains Mono",monospace}
+.flag svg{flex:none}
+.bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.tile{--ac:var(--m);text-align:left;cursor:pointer;padding:20px;border-radius:18px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:10px;min-height:170px;transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--ac);transform:translateY(-2px)}
+.tile:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.tile .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.tile h2{font-size:22px}
+.tile p{margin:0;color:var(--mute);font-size:14px}
+.tile .meta{margin-top:auto;display:flex;align-items:center;gap:10px;font:600 12px "JetBrains Mono",monospace;color:var(--mute)}
+.bar{flex:1;height:6px;border-radius:9px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+.tile.big{grid-row:span 2}
+.tile.big h2{font-size:30px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);padding:20px}.stairs{min-height:190px}.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.tile.big{grid-column:span 2;grid-row:auto}}
+@media(max-width:520px){.tw{display:none}.theme button{min-width:40px;font-size:16px}.stairs{min-height:230px}.stair{padding:8px 6px;font-size:11px}.bento{grid-template-columns:minmax(0,1fr)}.tile.big{grid-column:auto}.tile{min-height:0}.theme button{padding:6px 8px}.brand small{display:none}}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px}
+.back:hover{border-color:var(--ac,var(--m))}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:16px 0 18px}
+.pagehead h1{font-size:clamp(28px,4vw,42px)}
+.pagehead p{margin:6px 0 0;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{--ac:var(--m);text-align:left;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.card:hover{border-color:var(--ac)}
+.card .k{font:700 12px "JetBrains Mono",monospace;color:var(--ac);display:flex;justify-content:space-between;gap:8px}
+.card h3{font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.card .done{color:var(--ok)}
+.setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
+.formbox{padding:22px}
+.formbox h2{font-size:20px;margin-bottom:4px}
+.formbox .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);width:100%}
+.field textarea{min-height:120px;font-size:16px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus,.ansrow input:focus,.ansrow textarea:focus{outline:2px solid var(--ac,var(--m));outline-offset:1px}
+.field .hint{font-size:13px;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;margin:4px 0 10px;font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:600;min-height:46px}
+.btn:hover{border-color:var(--ac,var(--m))}
+.btn.pri{background:var(--ac,var(--m));border-color:transparent;color:#fff}
+:root[data-theme=dark] .btn.pri{color:#06101c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#06101c}}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ibox{border-radius:14px;padding:14px;border:1px solid var(--line);font-size:14px}
+.ibox b{display:block;font:700 13px "JetBrains Mono",monospace;margin-bottom:4px}
+.ibox.blue{background:color-mix(in srgb,var(--m) 10%,var(--panel))}.ibox.blue b{color:var(--m)}
+.ibox.green{background:color-mix(in srgb,var(--r) 10%,var(--panel))}.ibox.green b{color:var(--r)}
+.ibox.gold{background:color-mix(in srgb,var(--g) 12%,var(--panel))}.ibox.gold b{color:var(--g)}
+.ibox.red{background:color-mix(in srgb,var(--u) 10%,var(--panel))}.ibox.red b{color:var(--u)}
+@media(max-width:520px){.info{grid-template-columns:minmax(0,1fr)}}
+.coach{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.coach{grid-template-columns:minmax(0,1fr)}}
+.board{padding:20px;min-height:280px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.board .lbl{font:700 12px "JetBrains Mono",monospace;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.heft{flex:1;display:grid;place-items:center;padding:18px 8px;border-radius:14px;background:var(--panel2);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px;border:1px solid var(--line);overflow-x:auto}
+.talk{padding:20px;display:flex;flex-direction:column;gap:14px}
+.stepline{display:flex;align-items:center;gap:10px;font:700 12px "JetBrains Mono",monospace;color:var(--mute)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.dots i.t{background:var(--g)}
+.bubble{display:flex;gap:12px;align-items:flex-start}
+.bubble .av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
+.bubble .q{font-size:18px;line-height:1.45;background:var(--panel2);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 14px;flex:1}
+.bubble .q b{color:var(--ac)}
+.fb{border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.fb.warn{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--g)}
+.ansrow{display:flex;gap:10px;flex-wrap:wrap}
+.ansrow input{flex:1 1 140px;font:700 24px "JetBrains Mono",monospace;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:56px;width:100%}
+.ansrow textarea{flex:1 1 100%;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:90px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.choices button{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;cursor:pointer;font-weight:600;font-size:16px;min-height:52px}
+.choices button:hover{border-color:var(--ac)}
+.taps{display:flex;flex-wrap:wrap;gap:8px}
+.taps button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 14px;cursor:pointer;font-size:17px;min-height:46px}
+.taps button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:transparent}
+.tipbar{display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:14px}
+.tipbar button{border:1px solid color-mix(in srgb,var(--g) 50%,var(--line));background:color-mix(in srgb,var(--g) 10%,var(--panel));color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:40px}
+.tipbar button:disabled{opacity:.4;cursor:not-allowed}
+.tipbar button.used{opacity:.6}
+.tip{border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--g) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--g) 35%,var(--line));font-size:15px}
+.tip b{font:700 12px "JetBrains Mono",monospace;color:var(--g);display:block;margin-bottom:2px}
+.trail{font-size:14px;color:var(--mute);display:flex;flex-direction:column;gap:4px;width:100%}
+.trail div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+.trail b{color:var(--ink);white-space:nowrap}
+.cg{font:700 clamp(26px,6.4vw,42px) "JetBrains Mono",monospace;display:inline-block}
+.cg-row{display:grid;grid-template-columns:repeat(var(--w),1.05em);justify-content:center}
+.cg-row span{text-align:center;height:1.35em;line-height:1.35em;border-radius:6px}
+.cg-row span.hl{background:color-mix(in srgb,var(--ac) 20%,transparent)}
+.cg-row.small{font-size:.5em;grid-template-columns:repeat(var(--w),2.1em);color:var(--u)}
+.cg-row.small span{height:1.5em;line-height:1.5em}
+.cg-row span.res{color:var(--ac)}
+.cg-row span.op{color:var(--mute)}
+.cg-row span.ul{border-bottom:3px solid var(--ink);border-radius:0}
+.cg-row span.cur{outline:2px dashed var(--ac);outline-offset:-3px}
+.cg-row span.dim{color:var(--mute)}
+.cg-rule{height:3px;background:var(--ink);margin:4px 0;border-radius:2px}
+.bigq{font:800 clamp(34px,8vw,60px) "JetBrains Mono",monospace;text-align:center}
+.bigq .qm{color:var(--ac)}
+.dotf{display:inline-grid;gap:5px;margin-top:14px}
+.dotf .r{display:flex;gap:5px}
+.dotf i{width:14px;height:14px;border-radius:50%;background:var(--ac)}
+.dotf i.g{margin-left:9px}
+.dotf .r.g{margin-top:9px}
+.frline{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font:700 clamp(22px,5vw,32px) "JetBrains Mono",monospace;justify-content:center;margin:6px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.fr span:first-child{border-bottom:3px solid currentColor;padding:0 4px}
+.fr.q{color:var(--ac)}
+.fbars{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin-top:10px}
+.fbar{display:flex;height:20px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.fbar i{flex:1;border-right:1px solid var(--line)}
+.fbar i:last-child{border-right:0}
+.fbar i.on{background:color-mix(in srgb,var(--ac) 65%,transparent)}
+.eqs{font:700 clamp(22px,5vw,32px) "JetBrains Mono",monospace;display:grid;grid-template-columns:auto auto;gap:6px 22px;align-items:center}
+.eqs .r{color:var(--u);font-size:.75em}
+.pt{border-collapse:collapse;font:700 clamp(20px,4.6vw,28px) "JetBrains Mono",monospace}
+.pt td{padding:8px 18px;border-bottom:1px solid var(--line)}
+.pt td:first-child{border-right:2px solid var(--ink);text-align:right}
+.pt .qm{color:var(--ac)}
+.sent{font-size:clamp(20px,4.6vw,28px);line-height:1.5;text-align:center;font-weight:600;max-width:30ch}
+.gap{display:inline-block;min-width:2.4em;border-bottom:3px solid var(--ac);color:var(--ac);text-align:center;font-family:"JetBrains Mono",monospace}
+.mark{background:color-mix(in srgb,var(--ac) 22%,transparent);border-radius:6px;padding:0 4px}
+.mark.P{background:color-mix(in srgb,var(--u) 25%,transparent)}.mark.S{background:color-mix(in srgb,var(--m) 25%,transparent)}.mark.O{background:color-mix(in srgb,var(--r) 25%,transparent)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.clue{font-size:15px;color:var(--mute);text-align:center;margin-top:8px}
+.notes{width:100%;display:flex;flex-direction:column;gap:6px;font-size:15px;margin-top:10px}
+.notes div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.notes b{font:700 12px "JetBrains Mono",monospace;color:var(--mute);display:block}
+.tasktext{font-size:18px;line-height:1.6;max-width:44ch}
+.tasktext .n{font-family:"JetBrains Mono",monospace;font-weight:700;border-radius:5px;padding:0 3px}
+.tasktext .n.sel{background:color-mix(in srgb,var(--ac) 25%,transparent);color:var(--ac)}
+.win{padding:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.win h2{font-size:clamp(26px,4vw,38px)}
+.win p{color:var(--mute);margin:0;max-width:48ch}
+.wstats{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.wstats div{font-size:13px;color:var(--mute)}
+.wstats b{display:block;font:800 30px "JetBrains Mono",monospace;color:var(--ink)}
+.gate{max-width:440px;margin:30px auto;padding:26px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.hold{position:relative;overflow:hidden;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:16px;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--e) 30%,transparent)}
+.hold span{position:relative}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{padding:16px}
+.kpi b{display:block;font:800 clamp(26px,3.4vw,36px) "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.egrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+@media(max-width:900px){.egrid{grid-template-columns:minmax(0,1fr)}}
+.sec{padding:20px}
+.sec h2{font-size:20px;margin-bottom:4px}
+.sec .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.stum{display:flex;flex-direction:column;gap:14px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.srow .nm{font-weight:600}
+.srow .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.srow .val{font:700 14px "JetBrains Mono",monospace;white-space:nowrap}
+.srow .bar{grid-column:1/-1;height:10px}
+.srow .adv{grid-column:1/-1;font-size:14px;color:var(--mute);background:var(--panel2);border-radius:10px;padding:8px 10px}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin-top:8px}
+.days div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.days i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--e);min-height:3px}
+.days i.z{background:var(--line)}
+.days span{font-size:11px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table.tt{width:100%;border-collapse:collapse;font-size:14px}
+.tt th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.tt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt th.n{text-align:right}
+.demo{background:color-mix(in srgb,var(--g) 14%,transparent);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.empty{padding:26px;text-align:center}
+.empty p{color:var(--mute);max-width:52ch;margin:8px auto 16px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.small{font-size:13px;color:var(--mute)}
+.foot{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
+.pop{animation:pop .25s ease-out}
+</style>
+
+<header class="top">
+  <button class="brand" data-go="" aria-label="Zur Startseite">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--m)"/><circle cx="17" cy="17" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M17 8.5l3 8.5-3 8.5-3-8.5z" fill="#fff"/><path d="M17 17l3 0-3 8.5z" fill="var(--m)" opacity=".55"/></svg>
+    <span><b>Hausaufgaben-Coach</b><small>ohne Schummeln · Kompass Schule</small></span>
+  </button>
+  <div class="theme" role="group" aria-label="Farbschema">
+    <button data-theme-set="dark" aria-pressed="false" title="Dunkel">☾<span class="tw"> Dunkel</span></button><button data-theme-set="light" aria-pressed="false" title="Hell">☀<span class="tw"> Hell</span></button><button data-theme-set="auto" aria-pressed="false" title="Automatisch">◐<span class="tw"> Auto</span></button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main id="app"><p>Die App lädt …</p></main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dig=(n,c)=>Math.floor(n/10**c)%10;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const fmt=n=>{if(!isFinite(n))return'?';const r=Math.round(n*10000)/10000;return String(r).replace('.',',').replace('-','−')};
+const fmtP=n=>n<0?`(${fmt(n)})`:fmt(n);
+const near=(v,t)=>isFinite(v)&&Math.abs(v-t)<=Math.max(0.01,Math.abs(t)*0.0005);
+const PL=['Einern','Zehnern','Hundertern','Tausendern','Zehntausendern','Hunderttausendern','Millionen','Zehnmillionen'];
+const PS=['Einer','Zehner','Hunderter','Tausender','Zehntausender','Hunderttausender','Millionen','Zehnmillionen'];
+const rnd1=n=>{const p=10**Math.max(0,String(Math.round(n)).length-1);return Math.round(n/p)*p};
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/[−–]/g,'-').replace(',','.');if(!s)return NaN;const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[1]/+m[2];return /^-?\d*\.?\d+$/.test(s)?+s:NaN}
+function norm(s){return String(s).replace(/[−–]/g,'-').replace(/[×*xX]/g,'·').replace(/÷/g,':').replace(/\s+/g,' ').trim()}
+
+/* ---------- Speicher (nur auf diesem Gerät) ---------- */
+const KEY='kompass-hausaufgaben-v1';
+let DB={set:{theme:'auto',sub:'ueb',pin:'',name:''},log:[],cats:{}};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);DB={set:Object.assign(DB.set,o.set||{}),log:o.log||[],cats:o.cats||{}}}}catch(e){}
+function save(){try{if(DB.log.length>600)DB.log=DB.log.slice(-600);localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function stat(cat,k){if(!cat)return;const c=DB.cats[cat]||(DB.cats[cat]={n:0,w:0,t:0});c[k]++}
+
+/* ---------- Theme ---------- */
+function applyTheme(){const t=DB.set.theme;if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t))}
+if(DB.set.theme!=='auto')applyTheme();else document.querySelectorAll('[data-theme-set="auto"]').forEach(b=>b.setAttribute('aria-pressed','true'));
+
+/* ---------- Symbole ---------- */
+const IC={
+mathe:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h5M7.5 4.5v5M14 7h5M5 16.5l4 4M9 16.5l-4 4M14 16h5M14 20h5"/></svg>',
+recht:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19l4-14 4 14M5.5 14h5M14 13l3 3 5-7"/></svg>',
+gram:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="7" height="5" rx="1.5"/><rect x="13" y="5" width="8" height="5" rx="1.5"/><rect x="3" y="14" width="10" height="5" rx="1.5"/><path d="M16 16.5h5"/></svg>',
+eltern:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+dice:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>',
+coach:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 5l2.2 7L12 19l-2.2-7z" fill="currentColor"/></svg>'
+};
+const AREAS={
+mathe:{name:'Mathe',kl:'Klasse 3–7',ac:'var(--m)',desc:'Schriftlich rechnen, Einmaleins, Brüche, Prozent, Gleichungen und Sachaufgaben.'},
+recht:{name:'Rechtschreibung',kl:'Klasse 3–7',ac:'var(--r)',desc:'das oder dass, groß oder klein, doppelte Mitlaute, ie, ä, ß – mit Proben.'},
+gram:{name:'Grammatik',kl:'Klasse 3–7',ac:'var(--g)',desc:'Wortarten, Satzglieder, Zeitformen und die vier Fälle.'}
+};
+
+/* ---------- Tipp-Bausteine ---------- */
+function addTips(t,where){t=t.filter(x=>x>0);const s=[...t].sort((a,b)=>b-a);const t1=`Schau nur auf ${where}. Dort stehen: ${t.join(', ')||'nur Nullen'}.`;
+ if(t.length<=1)return[t1,'Kommt nichts dazu, bleibt die Zahl gleich.','Schreib die Zahl einfach so ab, wie sie ist.'];
+ if(t.length>2)return[t1,`Rechne in Etappen: zuerst ${t[0]} + ${t[1]}, dann den Rest dazu.`,`Schreib dir das Ergebnis von ${t[0]} + ${t[1]} kurz auf einen Zettel. Danach rechnest du ${t.slice(2).map(x=>'+ '+x).join(' ')}.`];
+ const[a,b]=s;return[t1,`Starte bei der größeren Zahl ${a} und zähle ${b} weiter.`,(a<10&&a+b>10)?`Fülle zuerst bis 10 auf: ${a} + ${10-a} = 10. Von der ${b} bleiben dann noch ${b-(10-a)} übrig. Wie viel ist 10 + ${b-(10-a)}?`:`Zähle an den Fingern: Starte bei ${a} und zähle ${b} Schritte weiter.`]}
+function subTips(a,b){return['Nimm die größere Zahl und ziehe die kleinere davon ab.',`Ergänzen hilft: Wie viele Schritte sind es von ${b} bis ${a}?`,(a>10&&b<10&&a-b<10)?`Rechne in zwei Schritten: Von ${b} bis 10 sind es ${10-b}. Von 10 bis ${a} sind es ${a-10}. Zähle beides zusammen.`:`Zähle an den Fingern von ${b} aus hoch bis ${a}.`]}
+function coreTip(a,b){if(a===0||b===0)return'Was passiert, wenn man etwas 0-mal nimmt?';if(a===1||b===1)return'Etwas genau 1-mal nehmen – was bleibt dann übrig?';const cores=[2,5,10,20];let f=a,r=b;let k=cores.reduce((p,q)=>Math.abs(q-f)<Math.abs(p-f)?q:p);if(k===f){f=b;r=a;k=cores.reduce((p,q)=>Math.abs(q-f)<Math.abs(p-f)?q:p)}const d=f-k;
+ if(d===0)return`Zähle in ${r}er-Schritten: ${r}, ${2*r}, … und zwar genau ${f} Schritte.`;
+ const n=Math.abs(d);return`Nimm eine leichte Aufgabe: ${k} · ${r} = ${k*r}. Jetzt noch ${n===1?'eine '+r:n+' mal '+r} ${d>0?'dazu':'weg'}.`}
+function swapTip(a,b){return`Tauschen ist erlaubt: ${a} · ${b} ist dasselbe wie ${b} · ${a}. Welche Reihe kennst du besser?`}
+
+/* ---------- Spaltengitter ---------- */
+function grid(W,rows,hl){hl=hl||[];return`<div class="cg" style="--w:${W}">${rows.map(r=>r==='rule'?'<div class="cg-rule"></div>':`<div class="cg-row ${r.k||''}">${Array.from({length:W},(_,i)=>{const x=r.c[i];return`<span class="${x&&x.c?x.c:''}${(r.h||hl).includes(i)&&r.k!=='small'?' hl':''}">${x!=null&&x.t!=null?esc(x.t):''}</span>`}).join('')}</div>`).join('')}</div>`}
+function placeNum(arr,str,end,cls){for(let i=0;i<str.length;i++)arr[end-(str.length-1-i)]={t:str[i],c:cls||''};return arr}
+
+/* ---------- Deutsch: Proben-Baum ---------- */
+function* runTree(st,def,cat){
+ let id=def.start,leaf=null;
+ while(true){const n=def.nodes[id];const truth=st.item&&st.item.p?st.item.p[id]:undefined;
+  if(n.kind==='text'){const a=yield{cat,kind:'text',q:n.q,ans:'Probe',ok:v=>v.length>=2||'Schreib das Wort auf, das du gefunden hast.',tips:n.tips};st.trail.push([n.short,a]);if(!n.next)break;id=n.next;continue}
+  const a=yield{cat,kind:'choice',q:n.q,opts:n.opts.map(o=>o.t),ans:truth||n.opts[0].t,ok:v=>truth==null||v===truth,hint:()=>truth!=null?'Probiere die Probe noch einmal ganz langsam.':null,tips:n.tips};
+  st.trail.push([n.short,a]);const o=n.opts.find(o=>o.t===a);if(o.next){id=o.next;continue}leaf=o.leaf;break}
+ st.leaf=leaf;
+ const opts=st.item?st.item.o:st.vals.opts;
+ let expect=null;if(st.item)expect=st.item.a;else if(leaf!=null&&def.map){const i=def.map[leaf];if(i!=null&&opts[i]!=null)expect=opts[i]}
+ const rule=leaf!=null&&def.rules?def.rules[leaf]:null;
+ const fin=yield{cat,kind:'choice',q:def.finalQ||'Und wie schreibst du es jetzt? Entscheide selbst.',opts,ans:expect||opts[0],ok:v=>expect==null||v===expect,
+  hint:()=>st.item?'Noch nicht. Schau dir deine Proben noch einmal an.':'Hm, passt das zu deiner Probe? Lies dir deine Antworten oben noch einmal durch.',
+  tips:[rule?`Deine Probe hat gezeigt: ${rule}`:'Schau dir an, was deine Proben ergeben haben.',def.finalTip||'Lies den Satz einmal mit jeder Möglichkeit leise vor.','Wenn du unsicher bist: Schau im Wörterbuch nach. Das ist kein Schummeln, das ist schlau.']};
+ st.final=fin;
+}
+function sentView(st,ac){const s=st.item?st.item.s:st.vals.s;const w=st.item?st.item.w:st.vals.w;let h=esc(s);
+ if(/_{1,}/.test(s))h=h.replace(/_+/,`<span class="gap">${st.final?esc(st.final):'?'}</span>`);
+ else if(w){const i=s.indexOf(w);if(i>=0)h=esc(s.slice(0,i))+`<span class="mark">${esc(w)}</span>`+esc(s.slice(i+w.length))}
+ return`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%"><div class="sent">${h}</div>${st.item&&st.item.h?`<div class="clue">Hinweis: ${esc(st.item.h)}</div>`:''}${w&&/_/.test(s)?`<div class="clue">Wort: <b>${esc(w)}</b></div>`:''}${st.trail.length?`<div class="trail"><div style="border:0"><span>Deine Proben</span></div>${st.trail.map(t=>`<div><span>${esc(t[0])}</span><b>${esc(t[1])}</b></div>`).join('')}</div>`:''}</div>`}
+const fSent=(ph,lbl)=>({k:'s',l:lbl||'Dein Satz (die Lücke mit ___ markieren)',t:'text',ph});
+const fWord=ph=>({k:'w',l:'Um welches Wort geht es?',t:'text',ph});
+const fOpts=ph=>({k:'o',l:'Welche Möglichkeiten gibt es? (mit / trennen)',t:'text',ph});
+function treeType(o){return Object.assign({area:o.area,
+ *run(st){yield*runTree(st,o.def,o.cat)},
+ view(st){return sentView(st)},
+ example(){return{item:pick(o.items)}}},o)}
+
+/* ---------- Alle Aufgabentypen ---------- */
+const TYPES={
+/* ===== MATHE ===== */
+add:{area:'mathe',name:'Schriftlich addieren',kl:'Kl. 3–4',short:'Plus untereinander, mit Übertrag',cat:'add_spalte',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'347 + 586',hint:'Bis zu 4 Zahlen mit + dazwischen.'}],
+ info:['Du schreibst die Zahlen genau untereinander: Einer unter Einer, Zehner unter Zehner.','Du rechnest von rechts nach links, Spalte für Spalte.','Wird eine Spalte 10 oder mehr, wandert ein Übertrag in die nächste Spalte.','Schreib den Übertrag klein auf – dann vergisst du ihn nicht.'],
+ parse(f){const p=norm(f.s).split('+').map(x=>x.trim());if(p.length<2)return'Schreib mindestens zwei Zahlen mit + dazwischen, zum Beispiel 347 + 586.';if(p.length>4)return'Höchstens 4 Zahlen auf einmal.';if(!p.every(x=>/^\d{1,7}$/.test(x)))return'Bitte nur ganze Zahlen (bis 7 Stellen) und das Pluszeichen.';return{nums:p.map(Number)}},
+ example(){return{s:Array.from({length:Math.random()<.75?2:3},()=>rnd(120,9899)).join(' + ')}},
+ *run(st){const N=st.vals.nums,L=Math.max(...N.map(n=>String(n).length));st.res={};st.car={};let c0=0;
+  for(let c=0;c<L;c++){st.col=c;const ds=N.filter(n=>String(n).length>c).map(n=>dig(n,c));const terms=c0?[...ds,c0]:ds;const sum=terms.reduce((a,b)=>a+b,0);const last=c===L-1;
+   yield{cat:'add_spalte',kind:'num',ans:sum,q:`Schau auf die <b>${PS[c]}</b>-Spalte. Rechne ${ds.join(' + ')}${c0?` und den Übertrag ${c0}`:''}. Wie viel ist das zusammen?`,ok:v=>v===sum,hint:v=>c0&&v===sum-c0?'Fast! Hast du den kleinen Übertrag mitgezählt?':null,tips:addTips(terms,`die ${PS[c]}-Spalte (sie leuchtet)`)};
+   if(sum>=10&&!last){
+    yield{cat:'add_uebertrag',kind:'num',ans:sum%10,q:`${sum} hat zwei Ziffern. Welche Ziffer schreibst du unten in die ${PS[c]}-Spalte?`,ok:v=>v===sum%10,tips:['In jede Spalte passt nur eine Ziffer.',`Unten hin kommt die Ziffer, die bei ${sum} ganz rechts steht.`,'Bei 13 wäre es die 3. Und bei deiner Zahl?']};
+    st.res[c]=sum%10;
+    yield{cat:'add_uebertrag',kind:'num',ans:Math.floor(sum/10),q:`Und welche Zahl schreibst du klein als Übertrag zu den ${PL[c+1]}?`,ok:v=>v===Math.floor(sum/10),tips:['Der Übertrag ist der Teil, der nicht mehr in die Spalte gepasst hat.',`Von ${sum} hast du die ${sum%10} schon hingeschrieben. Was steht davor?`,'Bei 13 wäre der Übertrag 1, bei 23 wäre er 2.']};
+    c0=Math.floor(sum/10);st.car[c+1]=c0;
+   }else{if(last&&sum>=10){st.res[c]=sum%10;st.res[c+1]=Math.floor(sum/10)}else st.res[c]=sum;c0=0}
+  }st.col=-1},
+ view(st){const N=st.vals.nums,L=Math.max(...N.map(n=>String(n).length)),W=L+2,col=c=>W-1-c;const rows=N.map((n,k)=>{const a=[];placeNum(a,String(n),W-1);if(k===N.length-1)a[0]={t:'+',c:'op'};return{c:a}});
+  const car=[];Object.entries(st.car).forEach(([c,v])=>car[col(+c)]={t:v});const res=[];Object.entries(st.res).forEach(([c,v])=>res[col(+c)]={t:v,c:'res'});
+  if(st.col>=0)res[col(st.col)]=res[col(st.col)]||{t:'',c:'cur'};
+  return grid(W,[...rows,{k:'small',c:car},'rule',{c:res}],st.col>=0?[col(st.col)]:[])}},
+
+sub:{area:'mathe',name:'Schriftlich subtrahieren',kl:'Kl. 3–4',short:'Minus untereinander, mit Übertrag oder Entbündeln',cat:'sub_mit',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'5003 − 278',hint:'Große Zahl zuerst, dann − und die kleinere Zahl.'}],
+ info:['Du ziehst die untere Zahl von der oberen ab, Spalte für Spalte von rechts.','Reicht die obere Ziffer nicht, holst du dir 10 aus der nächsten Spalte.','Die App fragt zuerst: Reicht es? Dann rechnest du.','Im Elternbereich kann man einstellen, ob ihr mit Übertrag oder mit Entbündeln rechnet.'],
+ parse(f){const m=norm(f.s).match(/^(\d{1,7}) ?- ?(\d{1,7})$/);if(!m)return'Schreib die Aufgabe so: 5003 − 278.';const a=+m[1],b=+m[2];if(b>a)return'Die erste Zahl muss größer sein als die zweite.';return{m:a,s:b}},
+ example(){const a=rnd(300,9800);return{s:`${a} − ${rnd(100,a-50)}`}},
+ *run(st){const m=st.vals.m,s=st.vals.s,L=String(m).length,E=DB.set.sub==='entb';st.res={};st.car={};st.bor={};let b=0;
+  for(let c=0;c<L;c++){st.col=c;const o=dig(m,c),hasU=String(s).length>c,u=hasU?dig(s,c):0;const top=E?o-b:o,bot=E?u:u+b,enough=top>=bot,r=enough?top-bot:top+10-bot,last=c===L-1;
+   if(!hasU&&b===0){yield{cat:'sub_ohne',kind:'num',ans:o,q:`Bei den <b>${PL[c]}</b> steht unten nichts mehr. Welche Ziffer schreibst du ins Ergebnis?`,ok:v=>v===o,tips:['Minus nichts ist wie minus 0.',`Oben steht ${o}. Davon ziehst du nichts ab.`,'Was bleibt übrig, wenn man nichts wegnimmt?']};st.res[c]=(last&&o===0&&L>1)?null:o;continue}
+   const strip=E&&o===0&&b===1;
+   const desc=E?(b?(strip?'Oben steht 0, und du hast hier schon 1 abgegeben. Die 0 holt sich darum selbst 10 von links: 10 − 1 = 9.':`Oben steht ${o}, aber du hast 1 abgegeben (entbündelt) – also nur noch ${top}. ${hasU?'Unten steht '+u+'.':'Unten steht nichts.'}`):`Oben steht ${o}, unten ${u}.`):(b?`Oben steht ${o}. ${hasU?'Unten steht '+u+' und dazu':'Unten steht nur'} der Übertrag 1.`:`Oben steht ${o}, unten ${u}.`);
+   if(!strip){const ar=enough?'Ja':'Nein';yield{cat:'sub_reicht',kind:'choice',opts:['Ja','Nein'],ans:ar,q:`<b>${PS[c]}:</b> ${desc} Reicht die obere Zahl zum Abziehen?`,ok:v=>v===ar,tips:['Frag dich: Ist oben mehr oder gleich viel wie unten?',E?`Vergleiche ${top} (oben) mit ${u} (unten).`:`Unten musst du ${u}${b?' und noch 1':''} abziehen. Ist oben genug da?`,'Wenn oben weniger steht als unten, reicht es nicht. Dann holst du dir 10 aus der nächsten Spalte.']}}
+   let q,A,B;if(strip){A=9;B=u;q=`<b>${PS[c]}:</b> ${desc} Rechne 9 − ${u}.`}
+   else if(enough){A=top;B=bot;q=E?`Rechne ${top} − ${u}.`:`Rechne ${o} − ${u}${b?' und dann noch − 1 für den Übertrag':''}.`}
+   else{A=top+10;B=bot;q=E?`Du entbündelst: Von links holst du dir 10 dazu. Aus ${top} wird ${top+10}. Rechne ${top+10} − ${u}.`:`Du holst dir 10 dazu: Aus ${o} wird ${o+10}. Rechne ${o+10} − ${u}${b?' − 1':''}. (Oder ergänze: Von ${bot} bis ${o+10} sind es wie viele?)`}
+   yield{cat:enough&&!strip?'sub_ohne':'sub_mit',kind:'num',ans:r,q,ok:v=>v===r,hint:v=>b&&!E&&v===r+1?'Fast! Denk an den Übertrag.':(!enough&&v===B-A+10?'Achtung: Du hast unten minus oben gerechnet. Es heißt immer oben minus unten.':null),tips:subTips(A,B)};
+   st.res[c]=(last&&r===0&&L>1)?null:r;
+   if(strip){b=1;st.bor[c+1]=1}else if(!enough){b=1;if(E)st.bor[c+1]=1;else st.car[c+1]=1}else b=0}
+  st.col=-1},
+ view(st){const m=st.vals.m,s=st.vals.s,L=String(m).length,W=L+1,col=c=>W-1-c;const top=[];placeNum(top,String(m),W-1);const bot=[];placeNum(bot,String(s),W-1);bot[0]={t:'−',c:'op'};
+  const bor=[],car=[],res=[];Object.keys(st.bor).forEach(c=>bor[col(+c)]={t:'−1'});Object.keys(st.car).forEach(c=>car[col(+c)]={t:'1'});Object.entries(st.res).forEach(([c,v])=>{if(v!=null)res[col(+c)]={t:v,c:'res'}});
+  if(st.col>=0&&!res[col(st.col)])res[col(st.col)]={t:'',c:'cur'};
+  return grid(W,[{k:'small',c:bor},{c:top},{c:bot},{k:'small',c:car},'rule',{c:res}],st.col>=0?[col(st.col)]:[])}},
+
+ee:{area:'mathe',name:'Einmaleins',kl:'Kl. 2–4',short:'Mal und geteilt im Kopf, mit Rechentricks',cat:'ee_mal',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'7 · 8   oder   56 : 8',hint:'Mal mit · oder x, geteilt mit :. Zahlen bis 20.'}],
+ info:['Das Einmaleins sind die Malaufgaben bis 10 · 10. Geteilt ist die Umkehrung.','Leichte Aufgaben (· 2, · 5, · 10) helfen bei den schweren.','Tauschen ist erlaubt: 3 · 8 = 8 · 3.','Tipp 2 zeigt dir ein Punktefeld. Zählen ist erlaubt!'],
+ parse(f){const m=norm(f.s).match(/^(\d{1,3}) ?([·:/]) ?(\d{1,3})$/);if(!m)return'Schreib die Aufgabe so: 7 · 8 oder 56 : 8.';const a=+m[1],op=m[2]==='/'?':':m[2],b=+m[3];
+  if(op==='·'){if(a>20||b>20)return'Für so große Zahlen nimm „Schriftlich multiplizieren“.';return{a,op,b}}
+  if(b===0)return'Durch 0 kann man nicht teilen.';if(a%b)return'Das geht nicht glatt auf. Nimm dafür „Schriftlich dividieren“.';if(a/b>20||b>20)return'Für so große Zahlen nimm „Schriftlich dividieren“.';return{a,op,b}},
+ example(){const a=rnd(3,9),b=rnd(3,9);return{s:Math.random()<.6?`${a} · ${b}`:`${a*b} : ${b}`}},
+ *run(st){const{a,op,b}=st.vals;
+  if(op==='·'){const r=a*b;yield{cat:'ee_mal',kind:'num',ans:r,q:`Wie viel ist <b>${a} · ${b}</b>?`,ok:v=>v===r,hint:v=>(v===r+b||v===r-b||v===r+a||v===r-a)&&v!==r?'Knapp daneben – nur eine Reihe zu viel oder zu wenig. Prüfe nochmal.':null,tips:[swapTip(a,b),`Nimm eine leichte Aufgabe, die du sicher weißt (zum Beispiel mit · 2, · 5 oder · 10). Das Punktefeld hilft dir: Jeder Punkt ist eins.`,coreTip(a,b)]};st.r=r}
+  else{const r=a/b,base=r===5?10:5;yield{cat:'ee_geteilt',kind:'num',ans:r,q:`Wie viel ist <b>${a} : ${b}</b>?`,ok:v=>v===r,tips:[`Geteilt ist die Umkehrung von Mal. Frag dich: Welche Zahl mal ${b} ergibt ${a}?`,`Gehe die ${b}er-Reihe hoch: ${b}, ${2*b}, ${3*b} … bis du bei ${a} bist. Zähle mit, wie viele Schritte es sind. Das Punktefeld hilft.`,`${base} · ${b} = ${base*b}. Liegt ${a} darüber oder darunter? Gehe von dort in ${b}er-Schritten weiter.`]};st.r=r}},
+ view(st){const{a,op,b}=st.vals;let h=`<div style="text-align:center"><div class="bigq">${a} ${op} ${b} = <span class="qm">${st.r!=null?st.r:'?'}</span></div>`;
+  if(st.tips>=2||st.r!=null){if(op==='·'&&a*b<=225){h+=`<div class="dotf">${Array.from({length:a},(_,i)=>`<div class="r${i%5===0&&i?' g':''}">${Array.from({length:b},(_,j)=>`<i class="${j%5===0&&j?'g':''}"></i>`).join('')}</div>`).join('')}</div>`}
+   else if(op===':'&&a<=225){const rows=a/b;h+=`<div class="dotf">${Array.from({length:rows},(_,i)=>`<div class="r${i%5===0&&i?' g':''}">${Array.from({length:b},(_,j)=>`<i class="${j%5===0&&j?'g':''}"></i>`).join('')}</div>`).join('')}</div><div class="clue">${a} Punkte, immer ${b} in einer Reihe. Wie viele Reihen sind es?</div>`}}
+  return h+'</div>'}},
+
+mul:{area:'mathe',name:'Schriftlich multiplizieren',kl:'Kl. 4–5',short:'Mal untereinander, Zeile für Zeile',cat:'mul_ziffer',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'347 · 23',hint:'Die zweite Zahl darf bis zu 3 Stellen haben.'}],
+ info:['Du nimmst die erste Zahl mit jeder Ziffer der zweiten Zahl mal.','Jede Ziffer bekommt eine eigene Zeile. Jede neue Zeile rückt eine Stelle nach rechts.','Zum Schluss addierst du alle Zeilen.','Mach vorher einen Überschlag. Dann merkst du, ob dein Ergebnis passt.'],
+ parse(f){const m=norm(f.s).match(/^(\d{1,6}) ?· ?(\d{1,3})$/);if(!m)return'Schreib die Aufgabe so: 347 · 23.';const a=+m[1],b=+m[2];if(a<10&&b<10)return'Das ist eine Einmaleins-Aufgabe. Nimm dafür „Einmaleins“.';return{a,b}},
+ example(){return{s:`${rnd(23,987)} · ${Math.random()<.5?rnd(3,9):rnd(12,48)}`}},
+ *run(st){const{a,b}=st.vals,A=String(a),B=String(b),la=A.length,lb=B.length;st.rows=[];st.sum=null;
+  for(let i=0;i<lb;i++){const db=+B[i],row={};st.rows.push(row);st.ri=i;let car=0;
+   if(db===0){st.cj=0;yield{cat:'mul_ziffer',kind:'num',ans:0,q:`Zeile ${i+1}: Die Ziffer ist eine 0. Wie viel ist ${a} · 0?`,ok:v=>v===0,tips:['Was passiert, wenn man etwas 0-mal nimmt?','Zum Beispiel: 0 Tüten mit je 5 Bonbons.','Alles mal 0 ergibt immer dasselbe.']};row[0]=0;continue}
+   for(let j=0;j<la;j++){st.cj=j;const da=dig(a,j),p=da*db+car,last=j===la-1;
+    yield{cat:'mul_ziffer',kind:'num',ans:p,q:`Zeile ${i+1}: Rechne <b>${da} · ${db}</b>${car?` und zähle den Übertrag ${car} dazu`:''}.`,ok:v=>v===p,hint:v=>car&&v===da*db?'Fast! Der Übertrag fehlt noch.':null,tips:car?[`Erst ${da} · ${db}, dann + ${car}.`,swapTip(da,db),coreTip(da,db)+` Danach + ${car}.`]:['Das ist eine Aufgabe aus dem Einmaleins.',swapTip(da,db),coreTip(da,db)]};
+    if(p>=10&&!last){yield{cat:'mul_uebertrag',kind:'num',ans:p%10,q:`${p} hat zwei Ziffern. Welche Ziffer schreibst du hin? (Die andere merkst du dir als Übertrag.)`,ok:v=>v===p%10,tips:['An jede Stelle kommt nur eine Ziffer.',`Hin kommt die Ziffer, die bei ${p} ganz rechts steht.`,'Bei 24 schreibst du 4 hin und merkst dir 2.']};row[j]=p%10;car=Math.floor(p/10);st.mc=car}
+    else{if(last){row[j]=p%10;if(p>=10)row[j+1]=Math.floor(p/10)}else row[j]=p;car=0;st.mc=0}}}
+  st.ri=-1;st.cj=-1;st.mc=0;
+  if(lb>1){const tot=a*b;yield{cat:'mul_summe',kind:'num',ans:tot,q:'Jetzt addierst du alle Zeilen. Rechne von rechts nach links, Spalte für Spalte. Was ist das Ergebnis?',ok:v=>v===tot,tips:['Ziffern, die genau untereinander stehen, gehören zusammen.','Ganz rechts steht nur eine Ziffer. Die schreibst du ab. Dann geht es nach links weiter, mit Übertrag.',`Überschlag: ${a} ist ungefähr ${rnd1(a)}, ${b} ist ungefähr ${rnd1(b)}. Dein Ergebnis sollte in der Nähe von ${rnd1(a)*rnd1(b)} liegen.`]};st.sum=tot}},
+ view(st){const{a,b}=st.vals,A=String(a),B=String(b),la=A.length,lb=B.length,W=la+lb+2;const h=[];placeNum(h,A,la);h[la+1]={t:'·',c:'op'};placeNum(h,B,la+1+lb);
+  const rows=[{c:h,k:'',h:[]}];const hl=[];
+  st.rows.forEach((row,i)=>{const r=[];Object.entries(row).forEach(([j,v])=>r[la+2+i-+j]={t:v,c:'res'});if(st.ri===i&&st.cj>=0){const cc=la+2+i-st.cj;if(!r[cc])r[cc]={t:'',c:'cur'};rows[0].h.push(la-st.cj,la+2+i)}rows.push({c:r,h:[]})});
+  if(lb>1&&st.rows.length===lb&&st.ri<0){rows.push('rule');const s=[];if(st.sum!=null)placeNum(s,String(st.sum),la+1+lb,'res');rows.push({c:s})}
+  let out=grid(W,[rows[0],'rule',...rows.slice(1)],hl);if(st.mc)out+=`<div class="clue">Übertrag gemerkt: <b>${st.mc}</b></div>`;return`<div style="text-align:center">${out}</div>`}},
+
+div:{area:'mathe',name:'Schriftlich dividieren',kl:'Kl. 4–5',short:'Geteilt Schritt für Schritt, mit Rest',cat:'div_passt',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'2552 : 7',hint:'Teilen durch eine Zahl von 2 bis 99.'}],
+ info:['Du teilst eine große Zahl Stück für Stück, von links nach rechts.','Immer gleich: Wie oft passt es? – Malnehmen – Abziehen – Nächste Ziffer runterholen.','Der Rest muss immer kleiner sein als die Zahl, durch die du teilst.','Probe: Ergebnis mal Teiler plus Rest muss wieder die Anfangszahl ergeben.'],
+ parse(f){const m=norm(f.s).match(/^(\d{1,7}) ?[:/] ?(\d{1,2})$/);if(!m)return'Schreib die Aufgabe so: 2552 : 7.';const D=+m[1],d=+m[2];if(d<2)return'Teile durch eine Zahl ab 2.';if(D<d)return'Die erste Zahl muss größer sein.';if(D<=100&&d<=10&&D%d===0)return'Das ist eine Einmaleins-Aufgabe. Nimm dafür „Einmaleins“.';return{D,d}},
+ example(){const d=Math.random()<.8?rnd(3,9):rnd(12,25);return{s:`${d*rnd(23,640)+(Math.random()<.4?rnd(1,d-1):0)} : ${d}`}},
+ *run(st){const{D,d}=st.vals,S=String(D);st.q='';st.lines=[];st.mark=-1;let k=1;while(+S.slice(0,k)<d)k++;const first=+S.slice(0,k);
+  yield{cat:'div_start',kind:'num',ans:first,q:`Mit welcher Zahl fängst du an? Nimm von vorne so viele Ziffern von ${D}, bis die ${d} mindestens einmal hineinpasst.`,ok:v=>v===first,hint:v=>{const sv=String(v);if(!S.startsWith(sv))return'Nimm die Ziffern genau so, wie sie vorne in der Zahl stehen.';if(v<d)return`Die ${d} passt in ${v} noch nicht hinein. Nimm noch eine Ziffer dazu.`;return'Das sind zu viele Ziffern. Es geht mit weniger.'},tips:[`Schau auf die erste Ziffer: ${S[0]}. Passt die ${d} da schon hinein?`,'Passt sie nicht hinein, nimm die nächste Ziffer dazu und prüfe wieder.',`Die Startzahl muss mindestens ${d} groß sein – aber so klein wie möglich.`]};
+  let cur=first,pos=k-1;st.mark=pos;
+  while(true){const q=Math.floor(cur/d),p=q*d,r=cur-p,d10=Math.round(d/10)*10;
+   yield{cat:'div_passt',kind:'num',ans:q,q:`Wie oft passt die <b>${d}</b> in <b>${cur}</b>?`,ok:v=>v===q,hint:v=>v*d>cur?`Zu viel: ${v} · ${d} ist größer als ${cur}.`:(v>=0&&(v+1)*d<=cur?'Da passt noch mehr hinein.':null),tips:[`Denke an die ${d}er-Reihe. (Passt die ${d} gar nicht hinein, ist es 0-mal.)`,`Probiere eine Zahl aus: Nimm sie mal ${d}. Ist das Ergebnis höchstens ${cur}, passt es. Ist es größer, ist es zu viel.`,d<10?`Gehe die ${d}er-Reihe weiter, bis die nächste Zahl größer als ${cur} wäre. Wie viele Schritte waren es?`:`Überschlag: ${d} ist ungefähr ${d10}. Wie oft passt ${d10} in ${cur}? Prüfe danach genau mit ${d}.`]};
+   st.q+=q;
+   yield{cat:'div_mal',kind:'num',ans:p,q:`Rechne <b>${q} · ${d}</b>. Diese Zahl schreibst du unter die ${cur}.`,ok:v=>v===p,tips:q<10&&d<10?[swapTip(q,d),'Leichte Aufgaben mit · 2, · 5 oder · 10 helfen.',coreTip(q,d)]:['Zerlege die Aufgabe in kleine Mal-Aufgaben.',`Rechne erst ${q} · ${Math.floor(d/10)*10}, dann ${q} · ${d%10}, und zähle beides zusammen.`,'Schreib dir die zwei Zwischenergebnisse auf.']};
+   st.lines.push({t:'−'+p,end:pos,ul:true});
+   yield{cat:'div_minus',kind:'num',ans:r,q:`Ziehe ab: <b>${cur} − ${p}</b> = ?`,ok:v=>v===r,tips:subTips(cur,p)};
+   st.lines.push({t:String(r),end:pos});
+   if(pos>=S.length-1){st.rest=r;break}
+   const nx=r*10+(+S[pos+1]);
+   yield{cat:'div_runter',kind:'num',ans:nx,q:`Hol die nächste Ziffer von ${D} herunter: die ${S[pos+1]}. Schreib sie hinter die ${r}. Welche Zahl steht jetzt da?`,ok:v=>v===nx,tips:['Die nächste Ziffer steht oben direkt rechts neben den Ziffern, die du schon benutzt hast.',`Du hängst die ${S[pos+1]} hinten an die ${r} an.`,'Aus 2 und 5 wird zum Beispiel 25. Aus 0 und 5 wird einfach 5.']};
+   st.lines[st.lines.length-1]={t:String(nx),end:pos+1};pos++;cur=nx;st.mark=pos}
+  st.mark=-1},
+ view(st){const{D,d}=st.vals,S=String(D);const head=S+' : '+d+' = '+st.q+(st.rest!=null&&st.rest>0?' R '+st.rest:'');const W=Math.max(head.length+1,S.length+2);
+  const h=[];for(let i=0;i<head.length;i++)h[1+i]={t:head[i]===' '?'':head[i],c:i<S.length?((st.mark>=0&&i<=st.mark)||st.done?'':'dim'):(i>=S.length+String(d).length+6?'res':'op')};
+  if(st.mark>=0)h[1+st.mark].c='cur';
+  const rows=[{c:h}];st.lines.forEach(l=>{const r=[];placeNum(r,l.t,1+l.end,l.ul?'ul':'');rows.push({c:r})});
+  return`<div style="text-align:center">${grid(W,rows,[])}</div>`}},
+
+bruch:{area:'mathe',name:'Brüche addieren und subtrahieren',kl:'Kl. 6',short:'Gemeinsamer Nenner, erweitern, kürzen',cat:'br_nenner',
+ form:[{k:'s',l:'Deine Aufgabe',t:'text',ph:'3/4 + 1/6',hint:'Brüche mit Schrägstrich schreiben: 3/4 heißt drei Viertel.'}],
+ info:['Brüche kann man nur addieren, wenn unten (im Nenner) dieselbe Zahl steht.','Gemeinsamen Nenner finden – erweitern – Zähler rechnen – kürzen.','Der Nenner bleibt beim Plus und Minus gleich! Nur die Zähler werden gerechnet.','Der kleinste gemeinsame Nenner macht die Zahlen klein.'],
+ parse(f){const m=norm(f.s).match(/^(\d{1,3}) ?\/ ?(\d{1,3}) ?([+-]) ?(\d{1,3}) ?\/ ?(\d{1,3})$/);if(!m)return'Schreib die Aufgabe so: 3/4 + 1/6.';const[z1,n1,op,z2,n2]=[+m[1],+m[2],m[3],+m[4],+m[5]];if(!n1||!n2)return'Im Nenner darf keine 0 stehen.';if(op==='-'&&z1/n1<z2/n2)return'Das Ergebnis wäre kleiner als 0. Prüfe die Aufgabe.';return{z1,n1,op,z2,n2}},
+ example(){const ns=[2,3,4,5,6,8,10,12];const n1=pick(ns),n2=pick(ns);const z1=rnd(1,n1-1),z2=rnd(1,n2-1);const op=z1/n1>=z2/n2&&Math.random()<.4?'-':'+';return{s:`${z1}/${n1} ${op==='-'?'−':'+'} ${z2}/${n2}`}},
+ *run(st){const{z1,n1,op,z2,n2}=st.vals,OP=op==='-'?'−':'+';const e=st.e={N:null,a:null,b:null,Z:null,red:[]};
+  const same=n1===n2?'Ja':'Nein';yield{cat:'br_nenner',kind:'choice',opts:['Ja','Nein'],ans:same,q:`Schau nach unten in die Nenner: Stehen bei <b>${z1}/${n1}</b> und <b>${z2}/${n2}</b> dieselben Zahlen?`,ok:v=>v===same,tips:['Der Nenner ist die Zahl unter dem Bruchstrich.',`Die Nenner sind ${n1} und ${n2}.`,'Sind beide Zahlen genau gleich?']};
+  let N=n1;
+  if(n1!==n2){const L=lcm(n1,n2);N=yield{cat:'br_nenner',kind:'num',ans:L,q:`Finde einen gemeinsamen Nenner: eine Zahl, die in der <b>${n1}er-Reihe</b> und in der <b>${n2}er-Reihe</b> vorkommt.`,ok:v=>Number.isInteger(v)&&v>0&&v%n1===0&&v%n2===0,hint:v=>v%n1!==0?`${fmt(v)} kommt in der ${n1}er-Reihe nicht vor.`:`${fmt(v)} kommt in der ${n2}er-Reihe nicht vor.`,tips:[`Schreib die ersten Zahlen der ${n1}er-Reihe und der ${n2}er-Reihe auf. Wo treffen sie sich?`,`${n1}er-Reihe: ${n1}, ${2*n1}, ${3*n1}, … und ${n2}er-Reihe: ${n2}, ${2*n2}, ${3*n2}, … Mach weiter, bis du eine Zahl in beiden findest.`,`Eine Zahl, die immer klappt: ${n1} · ${n2}. Es geht aber oft auch kleiner.`],after:v=>v===L?'Richtig – sogar der kleinste gemeinsame Nenner!':'Richtig! (Es ginge auch kleiner – dann musst du am Ende mehr kürzen.)'}}
+  e.N=N;const f1=N/n1,f2=N/n2;
+  if(f1!==1){yield{cat:'br_erweitern',kind:'num',ans:f1,q:`Mit welcher Zahl erweiterst du <b>${z1}/${n1}</b>, damit unten ${N} steht?`,ok:v=>v===f1,tips:[`Erweitern heißt: oben und unten mit derselben Zahl malnehmen.`,`Frag dich: ${n1} mal wie viel ergibt ${N}?`,`Gehe die ${n1}er-Reihe hoch bis ${N} und zähle die Schritte.`]};
+   yield{cat:'br_erweitern',kind:'num',ans:z1*f1,q:`Dann auch den Zähler: <b>${z1} · ${f1}</b> = ?`,ok:v=>v===z1*f1,tips:['Oben muss mit derselben Zahl malgenommen werden wie unten.',swapTip(z1,f1),coreTip(z1,f1)]}}
+  e.a=z1*f1;
+  if(f2!==1){yield{cat:'br_erweitern',kind:'num',ans:f2,q:`Mit welcher Zahl erweiterst du <b>${z2}/${n2}</b>, damit unten ${N} steht?`,ok:v=>v===f2,tips:['Oben und unten werden mit derselben Zahl malgenommen.',`Frag dich: ${n2} mal wie viel ergibt ${N}?`,`Gehe die ${n2}er-Reihe hoch bis ${N} und zähle die Schritte.`]};
+   yield{cat:'br_erweitern',kind:'num',ans:z2*f2,q:`Dann auch den Zähler: <b>${z2} · ${f2}</b> = ?`,ok:v=>v===z2*f2,tips:['Oben muss mit derselben Zahl malgenommen werden wie unten.',swapTip(z2,f2),coreTip(z2,f2)]}}
+  e.b=z2*f2;
+  yield{cat:'br_rechnen',kind:'choice',opts:['Der Nenner bleibt gleich','Die Nenner werden auch gerechnet'],ans:'Der Nenner bleibt gleich',q:`Jetzt haben beide Brüche unten ${N}. Was passiert beim ${op==='-'?'Minus':'Plus'} mit dem Nenner?`,ok:v=>v==='Der Nenner bleibt gleich',tips:['Stell dir Pizzastücke vor: Der Nenner sagt, wie groß ein Stück ist.',`${e.a} Stücke ${op==='-'?'minus':'plus'} ${e.b} Stücke – werden die Stücke dabei kleiner oder größer?`,'Die Stückgröße ändert sich nicht. Nur die Anzahl der Stücke.']};
+  const Z=op==='-'?e.a-e.b:e.a+e.b;
+  yield{cat:'br_rechnen',kind:'num',ans:Z,q:`Rechne die Zähler: <b>${e.a} ${OP} ${e.b}</b> = ?`,ok:v=>v===Z,tips:op==='-'?subTips(e.a,e.b):addTips([e.a,e.b],'die beiden Zähler')}; e.Z=Z;
+  let z=Z,n=N;if(z===0){st.endNote='Das Ergebnis ist 0.';return}
+  while(true){const g=gcd(z,n),can=g>1?'Ja':'Nein';
+   yield{cat:'br_kuerzen',kind:'choice',opts:['Ja','Nein'],ans:can,q:`Kann man <b>${z}/${n}</b> ${e.red.length?'noch weiter ':''}kürzen? Gibt es eine Zahl größer als 1, durch die man ${z} und ${n} beide ohne Rest teilen kann?`,ok:v=>v===can,tips:['Probiere die kleinen Zahlen durch: 2, 3, 5, 7 …',`Sind ${z} und ${n} beide gerade? Dann geht 2. Kommen beide in der 3er-Reihe vor? Dann geht 3.`,`Gehe alle Zahlen von 2 bis ${Math.min(z,n)} durch und prüfe, ob beide glatt teilbar sind.`]};
+   if(can==='Nein')break;
+   const t=yield{cat:'br_kuerzen',kind:'num',ans:g,q:'Durch welche Zahl kürzt du?',ok:v=>Number.isInteger(v)&&v>1&&z%v===0&&n%v===0,hint:v=>`Durch ${fmt(v)} kann man nicht beide glatt teilen.`,tips:['Die Zahl muss in Zähler und Nenner ohne Rest hineinpassen.','Probiere 2, 3 oder 5.','Je größer die Zahl, desto weniger oft musst du kürzen.']};
+   yield{cat:'br_kuerzen',kind:'num',ans:z/t,q:`Teile den Zähler: <b>${z} : ${t}</b> = ?`,ok:v=>v===z/t,tips:[`Welche Zahl mal ${t} ergibt ${z}?`,`Gehe die ${t}er-Reihe hoch bis ${z}.`,'Zähle die Schritte.']};
+   yield{cat:'br_kuerzen',kind:'num',ans:n/t,q:`Teile den Nenner: <b>${n} : ${t}</b> = ?`,ok:v=>v===n/t,tips:[`Welche Zahl mal ${t} ergibt ${n}?`,`Gehe die ${t}er-Reihe hoch bis ${n}.`,'Zähle die Schritte.']};
+   z/=t;n/=t;e.red.push([z,n])}
+  if(z>n)st.endNote='Oben steht mehr als unten. Wenn ihr gemischte Zahlen benutzt, kannst du das Ergebnis noch umwandeln (zum Beispiel 7/4 = 1 3/4).'},
+ view(st){const{z1,n1,op,z2,n2}=st.vals,OP=op==='-'?'−':'+',e=st.e||{red:[]};const F=(z,n,q)=>`<span class="fr${q?' q':''}"><span>${z==null?'?':z}</span><span>${n==null?'?':n}</span></span>`;
+  let h=`<div class="frline">${F(z1,n1)} ${OP} ${F(z2,n2)}</div>`;
+  if(e.N&&n1!==n2)h+=`<div class="frline">= ${F(e.a,e.N,1)} ${OP} ${F(e.b,e.N,1)}</div>`;
+  if(e.Z!=null)h+=`<div class="frline">= ${F(e.Z,e.N,1)}</div>`;
+  e.red.forEach(r=>h+=`<div class="frline">= ${F(r[0],r[1],1)}</div>`);
+  const bar=(z,n)=>n<=36?`<div class="fbar">${Array.from({length:n},(_,i)=>`<i class="${i<z?'on':''}"></i>`).join('')}</div>`:'';
+  const bars=(e.N&&e.a!=null&&e.b!=null)?bar(e.a,e.N)+bar(e.b,e.N):bar(z1,n1)+bar(z2,n2);
+  return`<div style="display:flex;flex-direction:column;align-items:center;width:100%">${h}<div class="fbars">${bars}</div></div>`}},
+
+gleichung:{area:'mathe',name:'Gleichungen lösen',kl:'Kl. 7',short:'x finden mit Umkehr-Rechnungen und Probe',cat:'gl_umkehr',
+ form:[{k:'s',l:'Deine Gleichung',t:'text',ph:'3x + 5 = 20',hint:'Form: Zahl x + Zahl = Zahl (auch mit − möglich).'}],
+ info:['Eine Gleichung ist wie eine Waage: Links und rechts ist gleich viel.','Was du links machst, musst du auch rechts machen.','Erst Plus und Minus wegbringen, dann Mal und Geteilt.','Mach am Ende immer die Probe: x einsetzen und nachrechnen.'],
+ parse(f){const s=String(f.s).replace(/[−–]/g,'-').replace(/\s+/g,'').replace(/,/g,'.').replace(/[·*]/g,'').replace(/X/g,'x');const m=s.match(/^(-?\d*\.?\d*)x(?:([+-])(\d+\.?\d*))?=(-?\d+\.?\d*)$/i);if(!m)return'Schreib die Gleichung so: 3x + 5 = 20.';let a=m[1]===''?1:m[1]==='-'?-1:+m[1];if(!a||isNaN(a))return'Vor dem x muss eine Zahl stehen, die nicht 0 ist.';const b=m[2]?(m[2]==='-'?-m[3]:+m[3]):0,c=+m[4];if(isNaN(c))return'Rechts vom = muss eine Zahl stehen.';return{a,b,c}},
+ example(){const a=rnd(2,9),x=rnd(1,12),b=pick([1,-1])*rnd(2,15);return{s:`${a}x ${b<0?'−':'+'} ${Math.abs(b)} = ${a*x+b}`}},
+ *run(st){const{a,b}=st.vals;let c=st.vals.c;const eq=(a,b,c)=>`${a===1?'':a===-1?'−':fmt(a)}x${b>0?' + '+fmt(b):b<0?' − '+fmt(-b):''} = ${fmt(c)}`;st.lines=[{l:eq(a,b,c)}];
+  if(b!==0){const bb=fmt(Math.abs(b)),right=b>0?`− ${bb}`:`+ ${bb}`,wrong=b>0?`+ ${bb}`:`− ${bb}`;
+   yield{cat:'gl_umkehr',kind:'choice',opts:[`+ ${bb}`,`− ${bb}`,`· ${bb}`,`: ${bb}`],ans:right,q:`Zuerst soll das <b>${b>0?'+':'−'} ${bb}</b> neben dem x verschwinden. Welche Rechnung machst du auf beiden Seiten?`,ok:v=>v===right,tips:['Jede Rechnung hat eine Umkehr-Rechnung: Plus ↔ Minus, Mal ↔ Geteilt.',`Was macht ein ${b>0?'+':'−'} ${bb} wieder rückgängig?`,'Bei x + 3 rechnest du − 3. Bei x − 3 rechnest du + 3.']};
+   st.lines[0].r='| '+right;const c2=c-b;
+   yield{cat:'gl_rechnen',kind:'num',ans:c2,q:`Rechne auf der rechten Seite: <b>${fmt(c)} ${right}</b> = ?`,ok:v=>near(v,c2),tips:b>0&&c>=b?subTips(c,b):['Achte auf das Rechenzeichen.','Bei negativen Zahlen hilft ein Zahlenstrahl: Plus geht nach rechts, Minus nach links.',`Starte auf dem Zahlenstrahl bei ${fmt(c)} und gehe ${bb} Schritte ${b>0?'nach links':'nach rechts'}.`]};
+   c=c2;st.lines.push({l:eq(a,0,c)})}
+  if(a!==1){const aa=fmt(a),right=`: ${fmtP(a)}`;
+   yield{cat:'gl_umkehr',kind:'choice',opts:[`· ${fmtP(a)}`,`: ${fmtP(a)}`,`− ${fmtP(a)}`,`+ ${fmtP(a)}`],ans:right,q:`Jetzt steht da <b>${eq(a,0,c)}</b>. Das heißt: ${aa} mal x. Wie bekommst du die ${aa} vor dem x weg?`,ok:v=>v===right,tips:[`${aa}x bedeutet ${aa} · x.`,'Was ist die Umkehr-Rechnung von Mal?','Bei 4x teilst du durch 4.']};
+   st.lines[st.lines.length-1].r='| '+right;const x=c/a;
+   yield{cat:'gl_rechnen',kind:'num',ans:x,q:`Rechne: <b>${fmt(c)} : ${fmtP(a)}</b> = ?`,ok:v=>near(v,x),tips:[`Welche Zahl mal ${fmtP(a)} ergibt ${fmt(c)}?`,'Geteilt ist die Umkehrung von Mal.',Number.isInteger(x)?`Gehe die ${Math.abs(a)}er-Reihe entlang bis ${fmt(Math.abs(c))}.`:'Das Ergebnis ist eine Kommazahl oder ein Bruch. Du darfst auch als Bruch antworten, zum Beispiel 7/3.']};
+   st.x=x;st.lines.push({l:`x = ${fmt(x)}`})}else st.x=c;
+  const x=st.x,c0=st.vals.c;
+  yield{cat:'gl_probe',kind:'num',ans:c0,q:`Probe: Setze x = ${fmt(x)} in die linke Seite ein. Rechne <b>${a===1?fmtP(x):fmt(a)+' · '+fmtP(x)}${b>0?' + '+fmt(b):b<0?' − '+fmt(-b):''}</b>. Was kommt heraus?`,ok:v=>near(v,c0),tips:['Punkt vor Strich: Erst malnehmen, dann plus oder minus.',`Rechne zuerst ${fmt(a)} · ${fmtP(x)}.`,`Schreib dir das Zwischenergebnis auf und rechne dann${b?(b>0?' + ':' − ')+fmt(Math.abs(b)):''}.`],after:`Links kommt ${fmt(c0)} heraus, rechts steht ${fmt(c0)}. Die Probe stimmt!`};st.probe=1},
+ view(st){return`<div class="eqs">${st.lines.map(l=>`<span>${esc(l.l)}</span><span class="r">${esc(l.r||'')}</span>`).join('')}${st.probe?'<span style="color:var(--ok)">Probe ✓</span><span></span>':''}</div>`}},
+
+prozent:{area:'mathe',name:'Prozentrechnung',kl:'Kl. 6–7',short:'Mit dem Dreisatz über 1 % zum Ziel',cat:'pz_eins',
+ form:[{k:'tpl',l:'Was ist gefragt?',t:'sel',opts:[['W','Wie viel sind … % von …?'],['G','… sind … %. Wie viel sind 100 %?'],['p','Wie viel Prozent sind … von …?']]},{k:'p',l:'Prozent (%)',t:'text',ph:'15',show:f=>f.tpl!=='p'},{k:'W',l:'Der Teil',t:'text',ph:'12',show:f=>f.tpl!=='W'},{k:'G',l:'Das Ganze (100 %)',t:'text',ph:'80',show:f=>f.tpl!=='G'}],
+ info:['Prozent heißt „von Hundert“. 100 % ist immer das Ganze.','Mit dem Dreisatz geht es immer: erst auf 1 % rechnen, dann auf das, was gefragt ist.','Das Ganze steht oft hinter dem Wort „von“: 15 % von 80 €.','Überlege vorher: Wird das Ergebnis größer oder kleiner?'],
+ parse(f){const t=f.tpl||'W',n=k=>parseNum(f[k]);const v={tpl:t};for(const k of ['p','W','G']){if(k===t)continue;const x=n(k);if(!isFinite(x)||x<=0)return'Bitte trage beide Zahlen ein (größer als 0).';v[k]=x}return v},
+ example(){const G=pick([40,60,80,120,150,200,250,400,500]),p=pick([5,10,15,20,25,30,40,50,75]),W=G*p/100,t=pick(['W','G','p']);const o={tpl:t};if(t!=='p')o.p=String(p);if(t!=='W')o.W=fmt(W);if(t!=='G')o.G=String(G);return o},
+ *run(st){const v=st.vals;st.rows={};
+  if(v.tpl==='W'){const{G,p}=v,ans=p<100?'kleiner':(p>100?'größer':'gleich');
+   yield{cat:'pz_grund',kind:'choice',opts:['kleiner','gleich','größer'],ans,q:`Überlege zuerst: Wird ${fmt(p)} % von ${fmt(G)} kleiner, gleich oder größer als ${fmt(G)}?`,ok:x=>x===ans,tips:['100 % ist das Ganze.',`Ist ${fmt(p)} % weniger oder mehr als 100 %?`,'Weniger als 100 % heißt: weniger als das Ganze.']};
+   st.rows.h=G;yield{cat:'pz_eins',kind:'num',ans:G/100,q:`100 % sind ${fmt(G)}. Wie viel ist <b>1 %</b>? Teile durch 100.`,ok:x=>near(x,G/100),tips:['1 % ist der hundertste Teil vom Ganzen.','Beim Teilen durch 100 rutscht das Komma zwei Stellen nach links.',`Bei 300 wäre 1 % genau 3. Und bei ${fmt(G)}?`]};
+   st.rows.e=G/100;yield{cat:'pz_ziel',kind:'num',ans:G*p/100,q:`1 % sind ${fmt(G/100)}. Wie viel sind <b>${fmt(p)} %</b>?`,ok:x=>near(x,G*p/100),tips:[`${fmt(p)} % ist ${fmt(p)}-mal so viel wie 1 %.`,`Rechne ${fmt(G/100)} · ${fmt(p)}.`,'Zerlege: Erst mal 10, dann den Rest dazu.']};st.rows.z=G*p/100}
+  else if(v.tpl==='G'){const{W,p}=v,ans=p<100?'größer':(p>100?'kleiner':'gleich');
+   yield{cat:'pz_grund',kind:'choice',opts:['kleiner','gleich','größer'],ans,q:`${fmt(W)} sind ${fmt(p)} %. Ist das Ganze (100 %) kleiner, gleich oder größer als ${fmt(W)}?`,ok:x=>x===ans,tips:['100 % ist das Ganze.',`${fmt(p)} % ist ${p<100?'nur ein Teil':'mehr als das Ganze'}.`,'Ein Teil ist kleiner als das Ganze.']};
+   st.rows.z=W;yield{cat:'pz_eins',kind:'num',ans:W/p,q:`${fmt(p)} % sind ${fmt(W)}. Wie viel ist <b>1 %</b>? Teile durch ${fmt(p)}.`,ok:x=>near(x,W/p),tips:['Von vielen Prozent auf 1 % kommst du mit Teilen.',`Rechne ${fmt(W)} : ${fmt(p)}.`,`Welche Zahl mal ${fmt(p)} ergibt ${fmt(W)}?`]};
+   st.rows.e=W/p;yield{cat:'pz_ziel',kind:'num',ans:W/p*100,q:`1 % sind ${fmt(W/p)}. Wie viel sind <b>100 %</b>?`,ok:x=>near(x,W/p*100),tips:['100 % ist 100-mal so viel wie 1 %.','Beim Malnehmen mit 100 rutscht das Komma zwei Stellen nach rechts.',`Rechne ${fmt(W/p)} · 100.`]};st.rows.h=W/p*100}
+  else{const{W,G}=v,r=W/G*100,ans=r>50?'mehr als 50 %':(r<50?'weniger als 50 %':'genau 50 %');
+   yield{cat:'pz_grund',kind:'choice',opts:['weniger als 50 %','genau 50 %','mehr als 50 %'],ans,q:`Überlege zuerst: Ist ${fmt(W)} mehr oder weniger als die Hälfte von ${fmt(G)}?`,ok:x=>x===ans,tips:['Die Hälfte ist 50 %.',`Wie viel ist die Hälfte von ${fmt(G)}?`,`Vergleiche ${fmt(W)} mit der Hälfte.`]};
+   st.rows.h=G;yield{cat:'pz_eins',kind:'num',ans:G/100,q:`100 % sind ${fmt(G)}. Wie viel ist <b>1 %</b>?`,ok:x=>near(x,G/100),tips:['1 % ist der hundertste Teil vom Ganzen.','Teile durch 100: Das Komma rutscht zwei Stellen nach links.',`Bei 300 wäre 1 % genau 3. Und bei ${fmt(G)}?`]};
+   st.rows.e=G/100;yield{cat:'pz_ziel',kind:'num',ans:r,q:`1 % sind ${fmt(G/100)}. Wie oft passt das in ${fmt(W)}? Das ist dein Prozentsatz.`,ok:x=>near(x,r),tips:['Teile den Teil durch 1 %.',`Rechne ${fmt(W)} : ${fmt(G/100)}.`,`Oder anders: ${fmt(W)} : ${fmt(G)}, dann mal 100.`]};st.rows.z=W}},
+ view(st){const v=st.vals,R=st.rows||{},Q=x=>x==null?'<span class="qm">?</span>':fmt(x);const p=v.tpl==='p'?(R.z!=null&&st.done?fmt(v.W/v.G*100):'?'):fmt(v.p);
+  return`<table class="pt"><tr><td>100 %</td><td>${Q(R.h)}</td></tr><tr><td>1 %</td><td>${Q(R.e)}</td></tr><tr><td>${v.tpl==='p'?(st.done?p+' %':'<span class="qm">?</span> %'):p+' %'}</td><td>${Q(R.z)}</td></tr></table>`}},
+
+sach:{area:'mathe',name:'Sachaufgaben',kl:'Kl. 3–7',short:'Text verstehen, Rechnung finden, Antwortsatz',cat:'sa_rechenart',
+ form:[{k:'s',l:'Deine Sachaufgabe',t:'area',ph:'Lea hat 24 Murmeln. Sie schenkt ihrem Bruder 9 Murmeln. Wie viele Murmeln hat Lea jetzt?',hint:'Schreib oder kopiere den Text aus dem Buch hier hinein.'}],
+ info:['Eine Sachaufgabe ist eine Rechengeschichte.','Frage finden – wichtige Zahlen finden – Rechenart wählen – rechnen – Antwortsatz.','Nicht jede Zahl im Text ist wichtig. Manche sollen dich nur ablenken.','Eine kleine Skizze hilft fast immer.'],
+ parse(f){const s=(f.s||'').trim();if(s.length<15)return'Schreib die ganze Aufgabe ab.';if(!/\d/.test(s))return'In der Aufgabe steht keine Zahl. Schreib die Zahlen als Ziffern.';return{s}},
+ items:[{s:'Lea hat 24 Murmeln. Sie schenkt ihrem Bruder 9 Murmeln. Wie viele Murmeln hat Lea jetzt?',n:['24','9'],op:'Minus −',r:15},{s:'Ein Kinoticket kostet 7 €. Wie viel kosten 4 Tickets?',n:['7','4'],op:'Mal ·',r:28},{s:'Im Bus sitzen 18 Kinder. An der Haltestelle steigen 7 Kinder ein. Wie viele Kinder sitzen jetzt im Bus?',n:['18','7'],op:'Plus +',r:25},{s:'36 Äpfel werden gerecht auf 4 Körbe verteilt. Wie viele Äpfel kommen in jeden Korb?',n:['36','4'],op:'Geteilt :',r:9},{s:'Tom ist 9 Jahre alt. Er kauft 3 Hefte zu je 2 €. Wie viel muss er bezahlen?',n:['3','2'],op:'Mal ·',r:6},{s:'Ein Buch hat 120 Seiten. Mia liest jeden Tag 15 Seiten. Wie viele Tage braucht sie für das ganze Buch?',n:['120','15'],op:'Geteilt :',r:8},{s:'Papa kauft Brot für 3 € und Käse für 5 €. Er bezahlt mit einem 20-€-Schein. Wie viel Geld bekommt er zurück?',n:['3','5','20'],op:'Mehrere Schritte',r:12}],
+ example(){return{item:pick(this.items)}},
+ *run(st){const s=st.item?st.item.s:st.vals.s;st.notes=[];st.sel=[];
+  const qs=(s.match(/[^.!?]*\?/g)||[]).pop();
+  const f=yield{cat:'sa_frage',kind:'text',ans:'Ich soll herausfinden, wie viele es sind.',q:'Lies die Aufgabe zweimal. <b>Was ist gefragt?</b> Schreib die Frage mit deinen eigenen Worten auf.',ok:v=>v.length>=6||'Schreib ein paar Wörter mehr.',tips:['Die Frage steht meistens am Ende und hat ein Fragezeichen.',qs?`In deiner Aufgabe steht: „${qs.trim()}“ – was genau sollst du herausfinden?`:'Was möchte jemand am Ende wissen?','Fang so an: „Ich soll herausfinden, wie viel …“']};st.notes.push(['Gefragt',f]);
+  const nums=[...new Set(s.match(/\d+(?:,\d+)?/g)||[])];
+  const pickd=yield{cat:'sa_zahlen',kind:'tap',words:nums,ans:st.item?st.item.n:nums,q:'Tippe die <b>Zahlen</b> an, die du zum Rechnen brauchst.',ok:v=>{if(!v.length)return'Tippe mindestens eine Zahl an.';if(!st.item)return true;const a=[...v].sort().join(),b=[...st.item.n].sort().join();return a===b||(v.length<st.item.n.length?'Da fehlt noch eine wichtige Zahl.':'Eine von deinen Zahlen brauchst du gar nicht.')},tips:['Frag bei jeder Zahl: Brauche ich die, um die Frage zu beantworten?','Manche Zahlen sind nur zur Ablenkung da, zum Beispiel ein Alter oder eine Hausnummer.','Mach dir zu jeder Zahl eine Notiz: Was bedeutet sie in der Geschichte?']};st.sel=pickd;st.notes.push(['Wichtige Zahlen',pickd.join(', ')]);
+  yield{cat:null,kind:'choice',opts:['Ja, fertig','Brauche ich nicht'],ans:'Ja, fertig',q:'Mal dir eine kleine <b>Skizze</b> oder Tabelle in dein Heft. Das hilft beim Verstehen.',ok:()=>true,tips:['Striche, Kreise oder Kästchen reichen völlig.','Zeichne für jede Sache ein Symbol.','Zum Beispiel: 4 Körbe als 4 Kästchen, dann die Äpfel verteilen.']};
+  const sw=[['insgesamt','oft Plus'],['zusammen','oft Plus'],['dazu','Plus'],['mehr','Plus oder Minus'],['weniger','Minus'],['übrig','Minus'],['zurück','Minus'],['verschenkt','Minus'],['schenkt','Minus'],['je','Mal oder Geteilt'],['jede','Mal oder Geteilt'],['pro','Mal oder Geteilt'],['verteilt','Geteilt'],['gerecht','Geteilt'],['Hälfte','Geteilt durch 2'],['doppelt','Mal 2']].filter(w=>new RegExp('\\b'+w[0]+'\\b','i').test(s));
+  const op=yield{cat:'sa_rechenart',kind:'choice',opts:['Plus +','Minus −','Mal ·','Geteilt :','Mehrere Schritte'],ans:st.item?st.item.op:'Plus +',q:'Welche <b>Rechenart</b> passt?',ok:v=>!st.item||v===st.item.op||'Stell dir die Geschichte noch einmal wie einen Film vor.',tips:['Stell dir die Geschichte wie einen Film vor: Wird etwas mehr, weniger, verteilt oder vervielfacht?',sw.length?`Signalwörter in deiner Aufgabe: ${sw.map(w=>`„${w[0]}“ (${w[1]})`).join(', ')}.`:'Achte auf Signalwörter: insgesamt (Plus), übrig (Minus), je (Mal), verteilt (Geteilt).','Wenn du zuerst etwas anderes ausrechnen musst, sind es mehrere Schritte. Was musst du zuerst wissen?']};st.notes.push(['Rechenart',op]);
+  while(true){const r=yield{cat:'sa_rechnen',kind:'text',ans:st.item?`x = ${st.item.r}`:'4 · 3 = 12',q:'Schreib deine <b>Rechnung</b> auf, zum Beispiel <span class="mono">4 · 3 = 12</span>. Rechne selbst!',ok:v=>{if(!/\d/.test(v)||!/=/.test(v))return'Schreib die Rechnung mit Gleichheitszeichen auf, zum Beispiel 4 · 3 = 12.';if(!st.item)return true;const m=v.split('=').pop().match(/-?\d+(?:,\d+)?/);return(m&&near(parseNum(m[0]),st.item.r))||'Prüfe deine Rechnung noch einmal.'},tips:['Schreib die wichtigen Zahlen mit dem Rechenzeichen auf.','Bei mehreren Schritten: Schreib jede Rechnung in eine eigene Zeile. Das letzte Ergebnis kommt ans Ende.','Rechne Schritt für Schritt und schreib jedes Zwischenergebnis auf.']};
+   st.notes=st.notes.filter(n=>n[0]!=='Rechnung');st.notes.push(['Rechnung',r]);
+   const ok=yield{cat:null,kind:'choice',opts:['Ja, passt','Nein, ich prüfe nochmal'],ans:'Ja, passt',q:'<b>Überschlag:</b> Ist dein Ergebnis ungefähr sinnvoll? (Kann ein Buch zum Beispiel 3000 Tage dauern?)',ok:()=>true,tips:['Runde die Zahlen und rechne grob im Kopf.','Passt das Ergebnis zur Geschichte?','Wenn etwas weggenommen wird, muss weniger übrig bleiben.']};if(ok==='Ja, passt')break}
+  const a=yield{cat:'sa_antwort',kind:'text',ans:'Lea hat jetzt 15 Murmeln.',q:'Schreib einen <b>Antwortsatz</b>. Er beantwortet die Frage mit deinem Ergebnis.',ok:v=>(v.split(/\s+/).length>=3&&/\d/.test(v))||'Im Antwortsatz sollten mindestens drei Wörter und deine Zahl stehen.',tips:['Der Antwortsatz nimmt die Wörter aus der Frage.','Schreib die Einheit dazu: €, Kinder, Äpfel, Tage …',`Fang so an wie die Frage, nur als Aussage.`]};st.notes.push(['Antwort',a])},
+ view(st){const s=st.item?st.item.s:st.vals.s;const h=esc(s).replace(/\d+(?:,\d+)?/g,m=>`<span class="n${(st.sel||[]).includes(m)?' sel':''}">${m}</span>`);
+  return`<div style="width:100%"><div class="tasktext">${h}</div>${(st.notes||[]).length?`<div class="notes">${st.notes.map(n=>`<div><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join('')}</div>`:''}</div>`}},
+
+/* ===== RECHTSCHREIBUNG ===== */
+dass:treeType({area:'recht',name:'das oder dass?',kl:'Kl. 4–7',short:'Mit der Ersatzprobe dieses, jenes, welches',cat:'d_dass',
+ form:[fSent('Ich glaube, ___ es morgen regnet.')],
+ info:['„das“ ist ein Begleiter (das Haus) oder steht für ein Wort (Das Haus, das dort steht …).','„dass“ verbindet zwei Satzteile: Ich weiß, dass du kommst.','Ersatzprobe: Kannst du „dieses“, „jenes“ oder „welches“ einsetzen? Dann „das“.','Vor „dass“ steht fast immer ein Komma.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit ___ (drei Unterstriche).';return{s,opts:['das','dass']}},
+ def:{start:'ers',map:{das:0,dass:1},rules:{das:'Man kann „dieses“, „jenes“ oder „welches“ einsetzen. Dann schreibt man „das“ mit einem s.',dass:'Man kann nichts davon einsetzen. Dann schreibt man „dass“ mit ss.'},
+  nodes:{ers:{short:'Ersatzprobe passt?',q:'Lies den Satz und setze an die Lücke <b>dieses</b>, <b>jenes</b> oder <b>welches</b>. Klingt der Satz dann noch richtig?',opts:[{t:'Ja',leaf:'das'},{t:'Nein',leaf:'dass'}],tips:['Lies den Satz laut – einmal mit „dieses“ und einmal mit „welches“.','„Das Buch, welches dort liegt …“ klingt richtig. „Ich weiß, welches du kommst“ klingt falsch.','Wenn nur Quatsch herauskommt, passt die Probe nicht.']}}},
+ items:[{s:'Das Buch, ___ auf dem Tisch liegt, gehört mir.',o:['das','dass'],a:'das',p:{ers:'Ja'}},{s:'Ich weiß, ___ du heute Geburtstag hast.',o:['das','dass'],a:'dass',p:{ers:'Nein'}},{s:'Mama sagt, ___ wir heute Pizza essen.',o:['das','dass'],a:'dass',p:{ers:'Nein'}},{s:'Siehst du ___ Haus dort hinten?',o:['das','dass'],a:'das',p:{ers:'Ja'}},{s:'Er hofft, ___ es morgen nicht regnet.',o:['das','dass'],a:'dass',p:{ers:'Nein'}},{s:'Das Spiel, ___ wir gestern gespielt haben, war toll.',o:['das','dass'],a:'das',p:{ers:'Ja'}},{s:'Es ist schön, ___ du da bist.',o:['das','dass'],a:'dass',p:{ers:'Nein'}}]}),
+
+gross:treeType({area:'recht',name:'Groß oder klein?',kl:'Kl. 3–6',short:'Satzanfang, Artikelprobe, Signalwörter',cat:'d_gross',
+ form:[fSent('Beim spielen habe ich mich verletzt.','Dein Satz'),fWord('spielen')],
+ info:['Groß schreibt man: den Satzanfang, Namenwörter (Nomen) und die höfliche Anrede (Sie).','Artikelprobe: Passt der, die oder das davor? Dann ist es meistens ein Nomen.','Signalwörter machen Wörter groß: beim Spielen, zum Lesen, viel Glück, etwas Schönes.','Wie-Wörter direkt vor einem Nomen bleiben klein: die schnelle Katze.'],
+ parse(f){const s=(f.s||'').trim(),w=(f.w||'').trim();if(s.length<3)return'Schreib den Satz auf.';if(!w)return'Schreib das Wort auf, bei dem du unsicher bist.';return{s,w,opts:['groß','klein']}},
+ def:{start:'anf',map:{'groß':0,klein:1},rules:{'groß':'Das Wort steht am Satzanfang, ist ein Nomen oder eine höfliche Anrede. Darum schreibt man es groß.',klein:'Es ist kein Satzanfang, kein Nomen und keine Anrede. Darum schreibt man es klein.'},
+  nodes:{anf:{short:'Satzanfang?',q:'Steht das Wort ganz am <b>Anfang</b> des Satzes?',opts:[{t:'Ja',leaf:'groß'},{t:'Nein',next:'art'}],tips:['Schau, ob vor dem Wort noch ein anderes Wort steht.','Der Satzanfang ist das allererste Wort nach einem Punkt.','Steht es ganz vorne, ist die Antwort Ja.']},
+   art:{short:'Artikelprobe',q:'<b>Artikelprobe:</b> Steht schon ein Begleiter davor (der, die, das, ein, mein, beim, zum, im, viel, etwas …) – oder kannst du einen davorsetzen, sodass der Satz passt?',opts:[{t:'Ja',leaf:'groß'},{t:'Nein',next:'sie'}],tips:['Sprich das Wort mit „der“, „die“ oder „das“ davor.','Achte auf versteckte Begleiter: beim = bei dem, zum = zu dem, im = in dem.','Achtung: Bei „die schnelle Katze“ gehört das „die“ zu Katze. Wie-Wörter vor einem Nomen bleiben klein.']},
+   sie:{short:'Höfliche Anrede?',q:'Ist es eine <b>höfliche Anrede</b> für Erwachsene, wie Sie, Ihnen oder Ihr?',opts:[{t:'Ja',leaf:'groß'},{t:'Nein',leaf:'klein'}],tips:['Die höfliche Anrede benutzt man zum Beispiel in einem Brief an die Lehrerin.','„Sie“ ist höflich, wenn du jemanden direkt ansprichst.','Spricht der Satz über andere Leute („sie spielen“), ist es keine Anrede.']}}},
+ items:[{s:'Beim (spielen) habe ich mich verletzt.',w:'spielen',o:['groß','klein'],a:'groß',p:{anf:'Nein',art:'Ja'}},{s:'Wir (spielen) im Garten.',w:'spielen',o:['groß','klein'],a:'klein',p:{anf:'Nein',art:'Nein',sie:'Nein'}},{s:'Ich wünsche dir viel (glück).',w:'glück',o:['groß','klein'],a:'groß',p:{anf:'Nein',art:'Ja'}},{s:'Der Hund ist sehr (schnell).',w:'schnell',o:['groß','klein'],a:'klein',p:{anf:'Nein',art:'Nein',sie:'Nein'}},{s:'Ich habe etwas (schönes) gesehen.',w:'schönes',o:['groß','klein'],a:'groß',p:{anf:'Nein',art:'Ja'}},{s:'Morgen gehen wir (schwimmen).',w:'schwimmen',o:['groß','klein'],a:'klein',p:{anf:'Nein',art:'Nein',sie:'Nein'}},{s:'Das (lesen) macht mir Spaß.',w:'lesen',o:['groß','klein'],a:'groß',p:{anf:'Nein',art:'Ja'}}]}),
+
+doppelt:treeType({area:'recht',name:'Doppelter Mitlaut?',kl:'Kl. 3–5',short:'tt, ll, mm, ck, tz – mit Schwingen',cat:'d_doppelt',
+ form:[{k:'s',l:'Dein Wort mit Lücke',t:'text',ph:'Mu_er'},fOpts('t / tt')],
+ info:['Nach einem kurzen Selbstlaut (a, e, i, o, u) wird ein einzelner Mitlaut oft verdoppelt: Mutter, Sonne.','Schwingen: Sprich das Wort in Silben. Kurz klingt es wie „Son-ne“, lang wie „Ho-se“.','Hörst du nach dem kurzen Laut schon zwei verschiedene Mitlaute (Hund, Wind)? Dann nicht verdoppeln.','Statt kk schreibt man ck, statt zz schreibt man tz.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit _ (Unterstrich).';const o=(f.o||'').split('/').map(x=>x.trim()).filter(Boolean);return{s,opts:o.length>=2?o.slice(0,2):['einfach','doppelt']}},
+ def:{start:'lang',map:{einfach:0,doppelt:1},finalQ:'Welche Schreibung wählst du?',rules:{einfach:'Der Selbstlaut ist lang, oder danach kommen schon zwei verschiedene Mitlaute. Dann wird nicht verdoppelt.',doppelt:'Kurzer Selbstlaut und danach nur ein Mitlaut: Dann wird verdoppelt (aus kk wird ck, aus zz wird tz).'},
+  nodes:{lang:{short:'Selbstlaut kurz oder lang?',q:'Sprich das Wort langsam und <b>schwinge</b> die Silben. Ist der Selbstlaut vor der Lücke <b>kurz</b> oder <b>lang</b>?',opts:[{t:'kurz',next:'ein'},{t:'lang',leaf:'einfach'}],tips:['Klatsche die Silben mit: Son-ne, Ho-se.','Kurz klingt knapp und schnell (Ball, Sonne). Lang klingt gedehnt (Hose, Nase).','Vergleiche: „Ofen“ (lang) und „offen“ (kurz).']},
+   ein:{short:'Nur ein Mitlaut hörbar?',q:'Hörst du nach dem kurzen Selbstlaut nur <b>einen</b> Mitlaut (wie bei Mu-tter) oder schon <b>zwei verschiedene</b> (wie bei Hu-nd)?',opts:[{t:'nur einen',leaf:'doppelt'},{t:'zwei verschiedene',leaf:'einfach'}],tips:['Sprich ganz langsam weiter nach dem Selbstlaut.','Bei „Wind“ hörst du n und d – das sind zwei verschiedene.','Bei „Mutter“ hörst du nur ein t.']}}},
+ items:[{s:'Mu_er',h:'die Mama',o:['t','tt'],a:'tt',p:{lang:'kurz',ein:'nur einen'}},{s:'Ha_e',h:'ein Tier mit langen Ohren',o:['s','ss'],a:'s',p:{lang:'lang'}},{s:'So_e',h:'scheint am Himmel',o:['n','nn'],a:'nn',p:{lang:'kurz',ein:'nur einen'}},{s:'Hu_d',h:'bellt',o:['n','nn'],a:'n',p:{lang:'kurz',ein:'zwei verschiedene'}},{s:'ba_en',h:'Kuchen machen',o:['k','ck'],a:'ck',p:{lang:'kurz',ein:'nur einen'}},{s:'Ro_er',h:'ein Fahrzeug für Kinder',o:['l','ll'],a:'ll',p:{lang:'kurz',ein:'nur einen'}},{s:'Bo_en',h:'darauf stehst du',o:['d','dd'],a:'d',p:{lang:'lang'}},{s:'Ka_e',h:'sagt Miau',o:['z','tz'],a:'tz',p:{lang:'kurz',ein:'nur einen'}},{s:'ho_en',h:'sich etwas wünschen',o:['f','ff'],a:'ff',p:{lang:'kurz',ein:'nur einen'}}]}),
+
+ie:treeType({area:'recht',name:'i oder ie?',kl:'Kl. 2–4',short:'Langes i hören',cat:'d_ie',
+ form:[{k:'s',l:'Dein Wort mit Lücke',t:'text',ph:'Br_f'},fOpts('i / ie')],
+ info:['Ein lang gesprochenes i schreibt man meistens ie: Biene, Brief, spielen.','Ein kurzes i schreibt man nur mit i: Kind, Fisch, bitte.','Es gibt ein paar Ausnahmen mit langem i, aber ohne e: mir, dir, wir, Igel, Tiger, Kino.','Sprich das Wort deutlich und dehne das i.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit _ (Unterstrich).';const o=(f.o||'').split('/').map(x=>x.trim()).filter(Boolean);return{s,opts:o.length>=2?o.slice(0,2):['i','ie']}},
+ def:{start:'lang',map:{i:0,ie:1},rules:{i:'Das i klingt kurz. Dann schreibt man nur i.',ie:'Das i klingt lang. Dann schreibt man meistens ie (Ausnahmen: mir, dir, wir, Igel, Tiger, Kino).'},
+  nodes:{lang:{short:'i lang oder kurz?',q:'Sprich das Wort deutlich. Klingt das i <b>lang</b> (wie in Biene) oder <b>kurz</b> (wie in Kinder)?',opts:[{t:'lang',leaf:'ie'},{t:'kurz',leaf:'i'}],tips:['Dehne das i beim Sprechen: Kann man es lang ziehen, ohne dass das Wort komisch klingt?','Vergleiche: „Biene“ (lang) und „bitte“ (kurz).','Klatsche die Silben: Bie-ne, bit-te.']}}},
+ items:[{s:'Br_f',h:'kommt mit der Post',o:['i','ie'],a:'ie',p:{lang:'lang'}},{s:'K_nd',h:'ein junger Mensch',o:['i','ie'],a:'i',p:{lang:'kurz'}},{s:'sp_len',h:'macht Spaß',o:['i','ie'],a:'ie',p:{lang:'lang'}},{s:'F_sch',h:'schwimmt im Wasser',o:['i','ie'],a:'i',p:{lang:'kurz'}},{s:'T_r',h:'zum Beispiel ein Hund',o:['i','ie'],a:'ie',p:{lang:'lang'}},{s:'b_tte',h:'ein Zauberwort',o:['i','ie'],a:'i',p:{lang:'kurz'}},{s:'W_se',h:'dort wächst Gras',o:['i','ie'],a:'ie',p:{lang:'lang'}}]}),
+
+verl:treeType({area:'recht',name:'Verlängern: d/t, g/k, b/p',kl:'Kl. 3–5',short:'Wortende hören durch längere Form',cat:'d_verl',
+ form:[{k:'s',l:'Dein Wort mit Lücke',t:'text',ph:'Hun_'},fOpts('d / t')],
+ info:['Am Wortende klingen d und t, g und k, b und p fast gleich.','Verlängern: Mehrzahl bilden (Hund → Hunde), steigern (wild → wilder) oder Grundform (lebt → leben).','In der langen Form hörst du den Laut deutlich.','Auch bei s am Ende hilft Verlängern: Gras → Gräser.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit _ (Unterstrich).';const o=(f.o||'').split('/').map(x=>x.trim()).filter(Boolean);if(o.length<2)return'Schreib die zwei Möglichkeiten auf, zum Beispiel d / t.';return{s,opts:o.slice(0,2)}},
+ def:{start:'v',finalQ:'Sprich deine lange Form deutlich. Was hörst du an der Stelle?',
+  nodes:{v:{kind:'text',short:'Lange Form',q:'<b>Verlängere</b> das Wort: Mehrzahl (Hund → Hunde), steigern (wild → wilder) oder Grundform (er lebt → leben). Schreib die lange Form auf.',next:null,tips:['Ist es ein Nomen? Dann bilde die Mehrzahl.','Ist es ein Wie-Wort? Dann steigere es: gelb → gelber.','Ist es ein Tu-Wort? Dann bilde die Grundform mit „wir“: wir leben.']}},finalTip:'Sprich die lange Form langsam in Silben: Hun-de, Ber-ge.'},
+ items:[{s:'Hun_',h:'bellt',o:['d','t'],a:'d'},{s:'Ber_',h:'hoch und steinig',o:['g','k'],a:'g'},{s:'Kor_',h:'darin trägt man Einkäufe',o:['b','p'],a:'b'},{s:'Bil_',h:'hängt an der Wand',o:['d','t'],a:'d'},{s:'Zwer_',h:'ein ganz kleiner Mann im Märchen',o:['g','k'],a:'g'},{s:'gel_',h:'eine Farbe',o:['b','p'],a:'b'},{s:'Wal_',h:'viele Bäume',o:['d','t'],a:'d'},{s:'Zu_',h:'fährt auf Schienen',o:['g','k'],a:'g'}]}),
+
+ableit:treeType({area:'recht',name:'Ableiten: ä oder e, äu oder eu',kl:'Kl. 3–5',short:'Verwandtes Wort mit a oder au suchen',cat:'d_ableit',
+ form:[{k:'s',l:'Dein Wort mit Lücke',t:'text',ph:'B_me'},fOpts('äu / eu')],
+ info:['ä und e klingen gleich, äu und eu auch.','Ableiten: Gibt es ein verwandtes Wort mit a oder au? Dann ä oder äu.','Bäume kommt von Baum, Hände kommt von Hand.','Findest du kein verwandtes Wort, schreibst du meistens e oder eu.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit _ (Unterstrich).';const o=(f.o||'').split('/').map(x=>x.trim()).filter(Boolean);return{s,opts:o.length>=2?o.slice(0,2):['ä / äu','e / eu']}},
+ def:{start:'v',map:{a:0,e:1},rules:{a:'Es gibt ein verwandtes Wort mit a oder au. Dann schreibt man ä oder äu.',e:'Es gibt kein verwandtes Wort mit a oder au. Dann schreibt man meistens e oder eu.'},finalTip:'Schreib die Möglichkeit auf, die zu deinem verwandten Wort passt.',
+  nodes:{v:{short:'Verwandtes Wort mit a/au?',q:'Suche ein <b>verwandtes Wort</b> mit <b>a</b> oder <b>au</b> (Bäume → Baum, Hände → Hand). Gibt es eins?',opts:[{t:'Ja',leaf:'a'},{t:'Nein',leaf:'e'}],tips:['Verwandte Wörter haben denselben Wortstamm: fahren, Fahrt, Fahrrad.','Bilde die Einzahl (Bäume → Baum) oder die Grundform (läuft → laufen).','Bei „Leute“ gibt es kein Wort mit „au“ – „Laute“ bedeutet etwas anderes.']}}},
+ items:[{s:'B_me',h:'stehen im Wald',o:['äu','eu'],a:'äu',p:{v:'Ja'}},{s:'L_te',h:'viele Menschen',o:['äu','eu'],a:'eu',p:{v:'Nein'}},{s:'H_nde',h:'hast du zwei davon',o:['ä','e'],a:'ä',p:{v:'Ja'}},{s:'F_ld',h:'dort wächst Getreide',o:['ä','e'],a:'e',p:{v:'Nein'}},{s:'K_lte',h:'das Gegenteil von Wärme',o:['ä','e'],a:'ä',p:{v:'Ja'}},{s:'tr_men',h:'nachts im Schlaf',o:['äu','eu'],a:'äu',p:{v:'Ja'}},{s:'Fr_nd',h:'jemand, den du magst',o:['äu','eu'],a:'eu',p:{v:'Nein'}},{s:'W_nde',h:'ein Zimmer hat vier davon',o:['ä','e'],a:'ä',p:{v:'Ja'}}]}),
+
+sss:treeType({area:'recht',name:'s, ss oder ß?',kl:'Kl. 3–6',short:'Kurz, lang, summend oder zischend',cat:'d_s',
+ form:[{k:'s',l:'Dein Wort mit Lücke',t:'text',ph:'Stra_e'},fOpts('s / ss / ß')],
+ info:['Nach einem kurzen Selbstlaut schreibt man ss: Wasser, Schloss, Kissen.','Nach einem langen Selbstlaut oder ei, au, eu: summt das s, schreibt man s (Hose). Zischt es, schreibt man ß (Straße).','Am Wortende hilft Verlängern: Gras → Gräser (s), Fuß → Füße (ß).','Die Wörter „das“ und „dass“ haben eine eigene Regel.'],
+ parse(f){const s=(f.s||'').trim();if(!/_/.test(s))return'Markiere die Lücke mit _ (Unterstrich).';const o=(f.o||'').split('/').map(x=>x.trim()).filter(Boolean);return{s,opts:o.length>=2?o:['s','ss','ß']}},
+ def:{start:'lang',map:{s:0,ss:1,'ß':2},rules:{ss:'Der Selbstlaut ist kurz. Dann schreibt man ss.',s:'Der Selbstlaut ist lang und das s summt. Dann schreibt man s.','ß':'Der Selbstlaut ist lang und das s zischt. Dann schreibt man ß.'},
+  nodes:{lang:{short:'Selbstlaut kurz oder lang?',q:'Ist der Selbstlaut vor dem s-Laut <b>kurz</b> oder <b>lang</b>? (Steht das s am Wortende, verlängere zuerst: Fuß → Füße.)',opts:[{t:'kurz',leaf:'ss'},{t:'lang',next:'sum'}],tips:['Schwinge das Wort in Silben: Was-ser, Stra-ße.','Kurz klingt knapp (Wasser), lang klingt gedehnt (Straße). Auch ei, au, eu zählen als lang.','Am Wortende: Bilde zuerst die Mehrzahl oder Grundform.']},
+   sum:{short:'s summt oder zischt?',q:'Sprich das Wort. <b>Summt</b> das s weich wie bei Hose, Rose, Wiese? Oder <b>zischt</b> es scharf wie bei Straße, Füße?',opts:[{t:'summt',leaf:'s'},{t:'zischt',leaf:'ß'}],tips:['Halte die Hand an den Hals: Beim summenden s brummt es.','Summen klingt wie eine Biene: sss. Zischen klingt wie eine Schlange: ßßß.','Vergleiche „reisen“ (summt) und „reißen“ (zischt).']}}},
+ items:[{s:'Stra_e',h:'dort fahren Autos',o:['s','ss','ß'],a:'ß',p:{lang:'lang',sum:'zischt'}},{s:'Wa_er',h:'kommt aus dem Hahn',o:['s','ss','ß'],a:'ss',p:{lang:'kurz'}},{s:'Ro_e',h:'eine Blume',o:['s','ss','ß'],a:'s',p:{lang:'lang',sum:'summt'}},{s:'Fu_',h:'damit läufst du',o:['s','ss','ß'],a:'ß',p:{lang:'lang',sum:'zischt'}},{s:'Gra_',h:'wächst auf der Wiese',o:['s','ss','ß'],a:'s',p:{lang:'lang',sum:'summt'}},{s:'Schlo_',h:'dort wohnt ein König',o:['s','ss','ß'],a:'ss',p:{lang:'kurz'}},{s:'flie_en',h:'so bewegt sich ein Fluss',o:['s','ss','ß'],a:'ß',p:{lang:'lang',sum:'zischt'}},{s:'Ki_en',h:'liegt auf dem Sofa',o:['s','ss','ß'],a:'ss',p:{lang:'kurz'}}]}),
+
+/* ===== GRAMMATIK ===== */
+wortart:treeType({area:'gram',name:'Wortarten bestimmen',kl:'Kl. 3–5',short:'Nomen, Verb oder Adjektiv – mit Proben',cat:'g_wortart',
+ form:[fSent('Der kleine Hund bellt laut.','Dein Satz'),fWord('bellt')],
+ info:['Nomen (Namenwörter) sind Dinge, Lebewesen, Gefühle: der Hund, die Freude.','Verben (Tu-Wörter) sagen, was jemand tut: laufen, ich laufe.','Adjektive (Wie-Wörter) sagen, wie etwas ist: schnell, schneller.','Mit drei Proben findest du es heraus: Artikelprobe, ich-du-er-Probe, Steigerungsprobe.'],
+ parse(f){const s=(f.s||'').trim(),w=(f.w||'').trim();if(s.length<3)return'Schreib den Satz auf.';if(!w)return'Schreib das Wort auf, das du bestimmen willst.';return{s,w,opts:['Nomen','Verb','Adjektiv','andere Wortart']}},
+ def:{start:'art',map:{Nomen:0,Verb:1,Adjektiv:2,andere:3},finalQ:'Welche Wortart ist es?',rules:{Nomen:'Der Artikel passt davor. Das ist ein Nomen.',Verb:'Man kann es mit ich, du, er verändern. Das ist ein Verb.',Adjektiv:'Man kann es steigern oder fragen „Wie ist etwas?“. Das ist ein Adjektiv.',andere:'Keine der drei Proben passt. Dann ist es eine andere Wortart (zum Beispiel Artikel, Pronomen oder Präposition).'},
+  nodes:{art:{short:'Artikelprobe',q:'<b>Artikelprobe:</b> Kannst du der, die oder das direkt vor das Wort setzen (der Hund, die Freude)?',opts:[{t:'Ja',leaf:'Nomen'},{t:'Nein',next:'ich'}],tips:['Sprich nur das Wort mit „der“, „die“ oder „das“ davor.','„der Hund“ passt. „der bellt“ klingt falsch.','Achtung: Bei „der kleine Hund“ gehört „der“ zu Hund, nicht zu klein.']},
+   ich:{short:'ich-du-er-Probe',q:'<b>ich-du-er-Probe:</b> Kannst du das Wort mit ich, du, er verändern (ich laufe, du läufst, er läuft)?',opts:[{t:'Ja',leaf:'Verb'},{t:'Nein',next:'wie'}],tips:['Sag „ich …“, „du …“, „er …“ mit dem Wort.','Bei Verben ändert sich die Endung: ich spiel-e, du spiel-st.','Bei „schnell“ geht das nicht: „ich schnelle“ gibt es nicht.']},
+   wie:{short:'Steigerungsprobe',q:'<b>Steigerungsprobe:</b> Kannst du fragen „Wie ist etwas?“ oder das Wort steigern (schnell, schneller, am schnellsten)?',opts:[{t:'Ja',leaf:'Adjektiv'},{t:'Nein',leaf:'andere'}],tips:['Probiere: … – …er – am …sten.','„laut, lauter, am lautesten“ geht.','„und, lauter, am undsten“ gibt es nicht.']}}},
+ items:[{s:'Der kleine Hund bellt laut.',w:'Hund',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Nomen',p:{art:'Ja'}},{s:'Der kleine Hund bellt laut.',w:'bellt',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Verb',p:{art:'Nein',ich:'Ja'}},{s:'Der kleine Hund bellt laut.',w:'kleine',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Adjektiv',p:{art:'Nein',ich:'Nein',wie:'Ja'}},{s:'Wir fahren morgen ans Meer.',w:'fahren',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Verb',p:{art:'Nein',ich:'Ja'}},{s:'Wir fahren morgen ans Meer.',w:'Meer',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Nomen',p:{art:'Ja'}},{s:'Die Sonne scheint hell.',w:'hell',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'Adjektiv',p:{art:'Nein',ich:'Nein',wie:'Ja'}},{s:'Ich spiele mit meiner Schwester.',w:'mit',o:['Nomen','Verb','Adjektiv','andere Wortart'],a:'andere Wortart',p:{art:'Nein',ich:'Nein',wie:'Nein'}}]}),
+
+satz:{area:'gram',name:'Satzglieder finden',kl:'Kl. 4–6',short:'Prädikat, Subjekt, Objekt antippen',cat:'g_satz',
+ form:[fSent('Der kleine Hund frisst einen Knochen.','Dein Satz')],
+ info:['Das Prädikat sagt, was passiert. Es ist das Verb und steht im Aussagesatz an 2. Stelle.','Das Subjekt findest du mit der Frage „Wer oder was …?“.','Objekte findest du mit „Wen oder was …?“ (Akkusativ) oder „Wem …?“ (Dativ).','Umstellprobe: Wörter, die beim Umstellen zusammenbleiben, sind ein Satzglied.'],
+ parse(f){const s=(f.s||'').trim();if(s.split(/\s+/).length<3)return'Schreib einen ganzen Satz auf (mindestens 3 Wörter).';return{s}},
+ items:[{s:'Der kleine Hund frisst einen Knochen.',P:['frisst'],S:['Der','kleine','Hund'],O:['einen','Knochen']},{s:'Am Morgen trinkt Oma einen Tee.',P:['trinkt'],S:['Oma'],O:['einen','Tee']},{s:'Die Kinder spielen im Garten.',P:['spielen'],S:['Die','Kinder'],O:[]},{s:'Lena schenkt ihrer Freundin ein Buch.',P:['schenkt'],S:['Lena'],O:['ihrer','Freundin','ein','Buch']},{s:'Mein Bruder hat ein Bild gemalt.',P:['hat','gemalt'],S:['Mein','Bruder'],O:['ein','Bild']},{s:'Der Lehrer hilft dem Jungen.',P:['hilft'],S:['Der','Lehrer'],O:['dem','Jungen']}],
+ example(){return{item:pick(this.items)}},
+ *run(st){const s=st.item?st.item.s:st.vals.s;const words=s.replace(/[.,!?;:]/g,'').split(/\s+/).filter(Boolean);st.words=words;st.marks={};const it=st.item;
+  const same=(a,b)=>[...a].sort().join('|')===[...b].sort().join('|');
+  while(true){st.marks={};
+   const P=yield{cat:'g_satz',kind:'tap',words,ans:it?it.P:[words[1]],q:'Finde das <b>Prädikat</b>: Was tut jemand, was passiert? Tippe das Verb an. (Manchmal hat es zwei Teile: hat … gemalt.)',ok:v=>{if(!v.length)return'Tippe mindestens ein Wort an.';return!it||same(v,it.P)||(v.length<it.P.length?'Das Prädikat hat hier zwei Teile.':'Schau noch einmal: Welches Wort sagt, was passiert?')},tips:['Das Prädikat ist das Verb. Es verändert sich mit ich, du, er.','Im Aussagesatz steht das Prädikat an 2. Stelle.','Suche auch am Satzende: Dort steht manchmal ein zweiter Teil (gemalt, gegangen).']};
+   P.forEach(w=>st.marks[w]='P');const pv=P.join(' … ');
+   const S=yield{cat:'g_satz',kind:'tap',words:words.filter(w=>!P.includes(w)),ans:it?it.S:[words[0]],q:`Frag nach dem <b>Subjekt</b>: „Wer oder was ${esc(pv)}?“ Tippe die Wörter an, die die Antwort sind.`,ok:v=>{if(!v.length)return'Tippe mindestens ein Wort an.';return!it||same(v,it.S)||'Stell die Frage noch einmal mit dem ganzen Satz.'},tips:[`Stell die Frage laut: „Wer oder was ${pv}?“`,'Begleiter und Wie-Wörter gehören mit zum Subjekt: „Der kleine Hund“.','Das Subjekt steht immer im 1. Fall (Nominativ).']};
+   S.forEach(w=>st.marks[w]='S');
+   const rest=words.filter(w=>!P.includes(w)&&!S.includes(w));const hasO=it?(it.O.length?'Ja':'Nein'):null;
+   const yn=yield{cat:'g_satz',kind:'choice',opts:['Ja','Nein'],ans:hasO||'Ja',q:`Gibt es ein <b>Objekt</b>? Frag: „Wen oder was ${esc(pv)} …?“ oder „Wem ${esc(pv)} …?“`,ok:v=>!it||v===hasO||'Stell beide Fragen noch einmal.',tips:['Setze die Frage mit dem Prädikat zusammen.','„Wo“ oder „Wann“ fragen nicht nach Objekten. Das sind andere Satzglieder.','Bei „Die Kinder spielen im Garten“ fragt man „Wo?“ – das ist kein Objekt.']};
+   if(yn==='Ja'){const O=yield{cat:'g_satz',kind:'tap',words:rest,ans:it?it.O:[rest[0]],q:'Tippe alle Wörter des <b>Objekts</b> an (es können auch zwei Objekte sein).',ok:v=>{if(!v.length)return'Tippe mindestens ein Wort an.';return!it||same(v,it.O)||'Prüfe noch einmal mit „Wen oder was?“ und „Wem?“.'},tips:['Das Objekt beantwortet „Wen oder was?“ oder „Wem?“.','Begleiter gehören mit dazu: „einen Knochen“, „dem Jungen“.','Manche Sätze haben zwei Objekte: „ihrer Freundin“ (wem?) und „ein Buch“ (was?).']};O.forEach(w=>st.marks[w]='O')}
+   if(it)break;
+   const um=yield{cat:null,kind:'choice',opts:['Ja, passt','Nein, nochmal'],ans:'Ja, passt',q:'<b>Umstellprobe:</b> Stell den Satz einmal um. Bleiben deine Satzglieder dabei zusammen?',ok:()=>true,tips:['Beispiel: „Einen Knochen frisst der kleine Hund.“','Was zusammen nach vorne wandert, ist ein Satzglied.','Das Prädikat bleibt immer an 2. Stelle.']};
+   if(um==='Ja, passt')break}},
+ view(st){const s=st.item?st.item.s:st.vals.s;const m=st.marks||{};const h=s.split(/(\s+)/).map(t=>{const w=t.replace(/[.,!?;:]/g,'');return m[w]?`<span class="mark ${m[w]}">${esc(t)}</span>`:esc(t)}).join('');
+  return`<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="sent">${h}</div><div class="legend"><span><i style="background:color-mix(in srgb,var(--u) 45%,transparent)"></i>Prädikat</span><span><i style="background:color-mix(in srgb,var(--m) 45%,transparent)"></i>Subjekt</span><span><i style="background:color-mix(in srgb,var(--r) 45%,transparent)"></i>Objekt</span></div></div>`}},
+
+zeit:treeType({area:'gram',name:'Zeitformen erkennen',kl:'Kl. 3–6',short:'Präsens, Präteritum, Perfekt, Futur',cat:'g_zeit',
+ form:[fSent('Wir sind ins Kino gegangen.','Dein Satz')],
+ info:['Präsens: jetzt (ich spiele). Präteritum: früher, beim Erzählen (ich spielte).','Perfekt: früher, beim Sprechen (ich habe gespielt). Plusquamperfekt: noch früher (ich hatte gespielt).','Futur: Zukunft (ich werde spielen).','Schau zuerst aufs Prädikat: Hat es einen oder zwei Teile?'],
+ parse(f){const s=(f.s||'').trim();if(s.split(/\s+/).length<2)return'Schreib einen ganzen Satz auf.';return{s,opts:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I']}},
+ def:{start:'teile',map:{'Präsens':0,'Präteritum':1,Perfekt:2,Plusquamperfekt:3,Futur:4},finalQ:'Welche Zeitform ist es?',rules:{'Präsens':'Ein Teil und „heute“ passt: Präsens (oder ein Hilfsverb wie kann, muss in der Gegenwart).','Präteritum':'Ein Teil und „gestern“ passt: Präteritum.',Perfekt:'Zwei Teile, haben oder sein in der Jetzt-Form: Perfekt.',Plusquamperfekt:'Zwei Teile, haben oder sein in der Vergangenheit (hatte, war): Plusquamperfekt.',Futur:'Zwei Teile mit werden: Futur.'},
+  nodes:{teile:{short:'Prädikat: wie viele Teile?',q:'Finde das Prädikat (das Verb). Besteht es aus <b>einem Teil</b> (spielt) oder aus <b>zwei Teilen</b> (hat … gespielt)?',opts:[{t:'ein Teil',next:'jetzt'},{t:'zwei Teile',next:'hs'}],tips:['Suche das Verb an 2. Stelle im Satz.','Schau auch ans Satzende: Steht dort noch ein Verb-Teil (gespielt, gegangen, lesen)?','„Wir sind ins Kino gegangen“: „sind“ und „gegangen“ – zwei Teile.']},
+   jetzt:{short:'heute oder gestern?',q:'Setze <b>heute</b> oder <b>gestern</b> vor den Satz. Was passt besser?',opts:[{t:'heute',leaf:'Präsens'},{t:'gestern',leaf:'Präteritum'}],tips:['Sprich den Satz mit „Heute …“ und mit „Gestern …“.','„Gestern regnete es“ passt. „Heute regnete es“ klingt falsch.','Viele Präteritum-Formen enden auf -te: spielte, lachte.']},
+   hs:{short:'haben oder sein dabei?',q:'Ist ein Teil eine Form von <b>haben</b> oder <b>sein</b> (habe, hat, ist, sind, hatte, war …)?',opts:[{t:'Ja',next:'hsz'},{t:'Nein',next:'wer'}],tips:['Formen von haben: habe, hast, hat, haben, hatte, hatten.','Formen von sein: bin, bist, ist, sind, war, waren.','Schau dir den ersten Teil des Prädikats an.']},
+   hsz:{short:'Jetzt-Form oder Vergangenheit?',q:'Steht dieses haben/sein in der <b>Jetzt-Form</b> (habe, hat, ist, sind) oder in der <b>Vergangenheit</b> (hatte, war, waren)?',opts:[{t:'Jetzt-Form',leaf:'Perfekt'},{t:'Vergangenheit',leaf:'Plusquamperfekt'}],tips:['„hat“ und „ist“ sind Jetzt-Formen.','„hatte“ und „war“ sind Vergangenheits-Formen.','Setze „heute“ davor: „Heute hat er …“ passt bei der Jetzt-Form.']},
+   wer:{short:'werden dabei?',q:'Ist ein Teil eine Form von <b>werden</b> (werde, wirst, wird, werden)?',opts:[{t:'Ja',leaf:'Futur'},{t:'Nein',leaf:'Präsens'}],tips:['Formen von werden: werde, wirst, wird, werden, werdet.','Futur sagt, was noch kommt: „Morgen werde ich …“','Bei „Ich kann schwimmen“ oder „Ich räume auf“ ist es kein Futur.']}}},
+ items:[{s:'Ich spiele Fußball.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Präsens',p:{teile:'ein Teil',jetzt:'heute'}},{s:'Gestern regnete es.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Präteritum',p:{teile:'ein Teil',jetzt:'gestern'}},{s:'Wir sind ins Kino gegangen.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Perfekt',p:{teile:'zwei Teile',hs:'Ja',hsz:'Jetzt-Form'}},{s:'Er hatte schon gegessen.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Plusquamperfekt',p:{teile:'zwei Teile',hs:'Ja',hsz:'Vergangenheit'}},{s:'Morgen werde ich lesen.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Futur I',p:{teile:'zwei Teile',hs:'Nein',wer:'Ja'}},{s:'Lena hat einen Brief geschrieben.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Perfekt',p:{teile:'zwei Teile',hs:'Ja',hsz:'Jetzt-Form'}},{s:'Der Hund bellte laut.',o:['Präsens','Präteritum','Perfekt','Plusquamperfekt','Futur I'],a:'Präteritum',p:{teile:'ein Teil',jetzt:'gestern'}}]}),
+
+fall:treeType({area:'gram',name:'Die vier Fälle',kl:'Kl. 4–6',short:'Mit den Fall-Fragen bestimmen',cat:'g_fall',
+ form:[fSent('Ich gebe dem Hund einen Knochen.','Dein Satz'),{k:'w',l:'Welcher Satzteil?',t:'text',ph:'dem Hund'}],
+ info:['1. Fall (Nominativ): Wer oder was? – 2. Fall (Genitiv): Wessen?','3. Fall (Dativ): Wem? – 4. Fall (Akkusativ): Wen oder was?','Stell die Frage immer mit dem Prädikat: „Wem gebe ich einen Knochen?“','Der Begleiter verrät viel: der/die/das (1.), des (2.), dem (3.), den (4.).'],
+ parse(f){const s=(f.s||'').trim(),w=(f.w||'').trim();if(s.length<3)return'Schreib den Satz auf.';if(!w)return'Schreib den Satzteil auf, dessen Fall du suchst.';return{s,w,opts:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)']}},
+ def:{start:'frage',map:{N:0,G:1,D:2,A:3},finalQ:'In welchem Fall steht der Satzteil?',rules:{N:'Die Frage „Wer oder was?“ passt: 1. Fall.',G:'Die Frage „Wessen?“ passt: 2. Fall.',D:'Die Frage „Wem?“ passt: 3. Fall.',A:'Die Frage „Wen oder was?“ passt: 4. Fall.'},
+  nodes:{frage:{short:'Passende Fall-Frage',q:'Welche Frage passt zu dem markierten Satzteil? Probiere jede Frage mit dem ganzen Satz aus.',opts:[{t:'Wer oder was?',leaf:'N'},{t:'Wessen?',leaf:'G'},{t:'Wem?',leaf:'D'},{t:'Wen oder was?',leaf:'A'}],tips:['Bau die Frage mit dem Prädikat: „Wem gebe ich …?“, „Wen sehe ich?“','Achte auf den Begleiter: dem → oft Wem? den → oft Wen?','„Wessen“ fragt, wem etwas gehört: das Auto meines Vaters.']}}},
+ items:[{s:'Ich gebe dem Hund einen Knochen.',w:'dem Hund',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'3. Fall (Dativ)',p:{frage:'Wem?'}},{s:'Der Ball rollt weg.',w:'Der Ball',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'1. Fall (Nominativ)',p:{frage:'Wer oder was?'}},{s:'Ich sehe den Baum.',w:'den Baum',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'4. Fall (Akkusativ)',p:{frage:'Wen oder was?'}},{s:'Das ist das Auto meines Vaters.',w:'meines Vaters',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'2. Fall (Genitiv)',p:{frage:'Wessen?'}},{s:'Wir helfen der Oma.',w:'der Oma',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'3. Fall (Dativ)',p:{frage:'Wem?'}},{s:'Lisa kauft einen Apfel.',w:'einen Apfel',o:['1. Fall (Nominativ)','2. Fall (Genitiv)','3. Fall (Dativ)','4. Fall (Akkusativ)'],a:'4. Fall (Akkusativ)',p:{frage:'Wen oder was?'}}]})
+};
+Object.entries(TYPES).forEach(([id,t])=>t.id=id);
+
+/* ---------- Stolperstellen (für Eltern) ---------- */
+const CATS={
+add_spalte:['Plus in der Spalte','mathe','Kopfrechnen bis 20 üben: Zehnerübergang mit Fingern, Rechenrahmen oder Münzen. Täglich 5 Minuten reichen.'],
+add_uebertrag:['Übertrag beim Plus','mathe','Mit Geld zeigen: 10 Ein-Euro-Münzen werden zu einem Zehner. Der Übertrag ist genau dieser Tausch.'],
+sub_reicht:['Erkennen, ob es beim Minus reicht','mathe','Gemeinsam Ziffern vergleichen: Was ist größer? Erst danach rechnen lassen.'],
+sub_ohne:['Minus in der Spalte','mathe','Minusaufgaben bis 20 im Kopf üben, auch als Ergänzen (8 + ? = 13).'],
+sub_mit:['Minus mit Übertrag oder Entbündeln','mathe','Fragen Sie nach, welches Verfahren die Schule nutzt, und stellen Sie es im Elternbereich ein. Mit Geld lässt sich das Leihen gut zeigen.'],
+ee_mal:['Einmaleins (Mal)','mathe','Kernaufgaben sichern (· 1, · 2, · 5, · 10) und schwere Aufgaben davon ableiten. Kurze tägliche Runden helfen mehr als lange.'],
+ee_geteilt:['Einmaleins (Geteilt)','mathe','Immer die passende Malaufgabe dazu sagen lassen: 56 : 8 → ? · 8 = 56.'],
+mul_ziffer:['Malnehmen in der Zeile','mathe','Oft fehlt hier das sichere Einmaleins. Üben Sie die Reihen, die öfter vorkommen.'],
+mul_uebertrag:['Übertrag beim Malnehmen','mathe','Den Übertrag klein notieren lassen, statt ihn im Kopf zu behalten.'],
+mul_summe:['Zeilen addieren (Mal)','mathe','Auf sauberes Untereinanderschreiben achten. Kariertes Papier und eine Ziffer pro Kästchen helfen.'],
+div_start:['Startzahl beim Teilen','mathe','Mit kleinen Zahlen üben: „Passt die 7 in die 2? Nein, also 25.“'],
+div_passt:['„Wie oft passt …?“ beim Teilen','mathe','Hier hilft das Einmaleins rückwärts. Lassen Sie Ihr Kind die Reihe aufschreiben und darin suchen.'],
+div_mal:['Malnehmen beim Teilen','mathe','Einmaleins üben, besonders die Reihe des Teilers.'],
+div_minus:['Abziehen beim Teilen','mathe','Kleine Minusaufgaben im Kopf üben. Der Rest muss immer kleiner sein als der Teiler.'],
+div_runter:['Ziffer herunterholen','mathe','Mit dem Finger die nächste Ziffer zeigen lassen. Eine Ziffer nach der anderen, keine überspringen.'],
+br_nenner:['Gemeinsamen Nenner finden','mathe','Vielfachen-Reihen nebeneinander aufschreiben und die erste gemeinsame Zahl einkreisen.'],
+br_erweitern:['Brüche erweitern','mathe','Mit Pizza oder Papierstreifen zeigen: 1/2 = 2/4. Oben und unten mal dieselbe Zahl.'],
+br_rechnen:['Zähler rechnen, Nenner bleibt','mathe','Typischer Fehler: Nenner werden mitaddiert. Bild: 1 Viertel + 2 Viertel = 3 Viertel, nicht 3 Achtel.'],
+br_kuerzen:['Brüche kürzen','mathe','Teilbarkeitsregeln für 2, 3, 5 und 10 wiederholen.'],
+gl_umkehr:['Umkehr-Rechnung wählen','mathe','Das Bild der Waage hilft: Was ich links wegnehme, nehme ich rechts auch weg.'],
+gl_rechnen:['Rechnen auf beiden Seiten','mathe','Rechnen mit negativen Zahlen am Zahlenstrahl üben.'],
+gl_probe:['Probe bei Gleichungen','mathe','Die Probe zur Gewohnheit machen. Punkt vor Strich wiederholen.'],
+pz_grund:['Verstehen, was 100 % ist','mathe','Alltagsbeispiele: 50 % Rabatt, Akku bei 20 %. Immer fragen: Was ist das Ganze?'],
+pz_eins:['Auf 1 % rechnen','mathe','Teilen durch 100 üben (Komma verschieben).'],
+pz_ziel:['Vom 1 % hochrechnen','mathe','Malnehmen mit Kommazahlen üben, zum Beispiel beim Einkaufen.'],
+sa_frage:['Frage einer Sachaufgabe verstehen','mathe','Lassen Sie die Aufgabe laut vorlesen und mit eigenen Worten nacherzählen.'],
+sa_zahlen:['Wichtige Zahlen erkennen','mathe','Bei jeder Zahl fragen: Was bedeutet sie in der Geschichte? Brauche ich sie?'],
+sa_rechenart:['Rechenart wählen','mathe','Die Geschichte nachspielen oder aufmalen. Signalwörter sammeln.'],
+sa_rechnen:['Rechnung aufschreiben','mathe','Erst die Rechnung aufschreiben lassen, dann rechnen.'],
+sa_antwort:['Antwortsatz','mathe','Den Antwortsatz aus den Wörtern der Frage bauen lassen.'],
+d_dass:['das oder dass','recht','Die Ersatzprobe (dieses, welches) bei Vorlesen von Texten gemeinsam üben.'],
+d_gross:['Groß- und Kleinschreibung','recht','Artikelprobe und Signalwörter (beim, zum, viel, etwas) beim Lesen markieren lassen.'],
+d_doppelt:['Doppelte Mitlaute','recht','Wörter gemeinsam schwingen und klatschen. Kurz oder lang?'],
+d_ie:['i oder ie','recht','Langes und kurzes i hören üben. Ausnahmen (mir, dir, wir, Igel, Tiger) als Merkwörter sammeln.'],
+d_verl:['Verlängern (d/t, g/k, b/p)','recht','Bei jedem Wort mit unklarem Ende: Mehrzahl oder Grundform sagen lassen.'],
+d_ableit:['Ableiten (ä/e, äu/eu)','recht','Wortfamilien sammeln: Baum – Bäume – Bäumchen.'],
+d_s:['s, ss oder ß','recht','Schwingen: kurz → ss. Lang: summt → s, zischt → ß.'],
+g_wortart:['Wortarten','gram','Die drei Proben (Artikel, ich-du-er, Steigerung) mit Wörtern aus Lieblingsbüchern üben.'],
+g_satz:['Satzglieder','gram','Umstellprobe mit Wortkarten: Sätze auseinanderschneiden und neu legen.'],
+g_zeit:['Zeitformen','gram','Einen Satz in alle Zeitformen setzen lassen: Ich spiele – spielte – habe gespielt – werde spielen.'],
+g_fall:['Die vier Fälle','gram','Die Fall-Fragen immer mit dem Prädikat stellen lassen: „Wem gebe ich …?“']
+};
+
+/* ---------- Ansichten ---------- */
+let view='home',param='',cur=null,unlocked=false,demo=false,confirmDel=false,setupErr='',formVals={};
+const app=$('#app');
+function go(v,p){view=v;param=p||'';const h=v==='home'?'':v==='area'?'#'+p:v==='type'?'#aufgabe-'+p:v==='eltern'?'#eltern':'';if(v!=='coach'){try{if(location.hash!==h)history.replaceState(null,'',h||location.pathname+location.search)}catch(e){}}render();window.scrollTo({top:0})}
+function fromHash(){const h=location.hash.slice(1);if(AREAS[h])return go('area',h);if(h.startsWith('aufgabe-')&&TYPES[h.slice(8)])return go('type',h.slice(8));if(h==='eltern')return go('eltern');go('home')}
+const triedTypes=()=>new Set(DB.log.map(l=>l.ty));
+function isToday(d){const a=new Date(d),b=new Date();return a.toDateString()===b.toDateString()}
+function areaList(a){return Object.values(TYPES).filter(t=>t.area===a)}
+
+function renderSide(){const q=(($('#sq')||{}).value||'').toLowerCase();const tried=triedTypes();
+ const groups=Object.entries(AREAS).map(([id,a])=>{const ts=areaList(id).filter(t=>!q||(t.name+' '+t.short).toLowerCase().includes(q));if(!ts.length)return'';return`<h4 style="color:${a.ac}">${a.name.toUpperCase()}</h4>${ts.map(t=>`<a href="#aufgabe-${t.id}" data-type="${t.id}">${esc(t.name)}<span>${tried.has(t.id)?'✓ ':''}${esc(t.kl)}</span></a>`).join('')}`}).join('');
+ const side=$('#side');const had=document.activeElement&&document.activeElement.id==='sq';
+ side.innerHTML=`<input id="sq" type="search" placeholder="Aufgabe suchen …" value="${esc(q)}" aria-label="Aufgabentyp suchen">${groups||'<p class="small" style="padding:10px">Nichts gefunden.</p>'}<h4>MEHR</h4><a href="#eltern" data-go="eltern">Elternbereich<span>🔒</span></a>`;
+ if(had){const i=$('#sq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+
+function render(){
+ if(view==='home')app.innerHTML=homeView();
+ else if(view==='area')app.innerHTML=areaView(param);
+ else if(view==='type')app.innerHTML=typeView(param);
+ else if(view==='coach')app.innerHTML=cur?coachView():(view='home',homeView());
+ else if(view==='eltern')app.innerHTML=unlocked?elternView():gateView();
+ const inp=$('#ans');if(inp&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});
+ if(!document.activeElement||document.activeElement.id!=='sq')renderSide();
+}
+
+function homeView(){const tried=triedTypes();const today=DB.log.filter(l=>l.ok&&isToday(l.d)).length;const week=DB.log.filter(l=>l.ok&&Date.now()-l.d<7*864e5).length;const name=DB.set.name?`, ${esc(DB.set.name)}`:'';
+ const tile=(id,big)=>{const a=AREAS[id],ts=areaList(id),n=ts.filter(t=>tried.has(t.id)).length;return`<button class="tile${big?' big':''}" style="--ac:${a.ac}" data-area="${id}"><span class="ic">${IC[id]}</span><h2>${a.name}</h2><p>${a.desc}</p>${big?`<div class="chips">${ts.map(t=>`<span>${esc(t.name)}</span>`).join('')}</div>`:''}<div class="meta"><span>${n}/${ts.length}</span><div class="bar"><i style="width:${n/ts.length*100}%"></i></div><span>${a.kl}</span></div></button>`};
+ return`<section class="hero panel">
+  <div><h1>Hallo${name}! Die Lösung findest du. Ich stelle nur Fragen.</h1>
+  <p>Gib deine Hausaufgabe ein. Ich zerlege sie in kleine Schritte und frage nach. Wenn du hängst, gibt es Tipp 1, Tipp 2 und Tipp 3 – aber nie die Lösung.</p>
+  <div class="rule3"><span>Ich rechne nichts vor</span><span>Du entscheidest selbst</span><span>Alles bleibt auf diesem Gerät</span></div>
+  <div class="today"><div><b>${today}</b>heute selbst gelöst</div><div><b>${week}</b>in den letzten 7 Tagen</div></div></div>
+  <div class="stairs" aria-label="Die Tipp-Treppe: Frage, Tipp 1, Tipp 2, Tipp 3, dann löst du selbst">
+   <div class="flag"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M3 2v27" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><path d="M4 3h18l-4 6 4 6H4z" fill="var(--r)"/></svg>Du löst selbst!</div>
+   <div class="stair s1"><b>Frage</b>Ein kleiner Schritt</div><div class="stair s2"><b>Tipp 1</b>Wo schaue ich hin?</div><div class="stair s3"><b>Tipp 2</b>Wie fange ich an?</div><div class="stair s4"><b>Tipp 3</b>Fast geschafft</div>
+  </div></section>
+ <div class="bento">${tile('mathe',true)}${tile('recht')}${tile('gram')}
+  <button class="tile" style="--ac:var(--u)" data-random="1"><span class="ic">${IC.dice}</span><h2>Zufalls-Übung</h2><p>Keine Hausaufgabe da? Hol dir eine Übungsaufgabe aus allen Bereichen.</p><div class="meta"><span>${Object.keys(TYPES).length} Aufgabentypen</span></div></button>
+  <button class="tile" style="--ac:var(--e)" data-go="eltern"><span class="ic">${IC.eltern}</span><h2>Elternbereich</h2><p>Wo bleibt Ihr Kind öfter hängen? Übersicht und Hinweise zum Helfen.</p><div class="meta"><span>${DB.set.pin?'Mit PIN geschützt':'Zum Öffnen gedrückt halten'}</span></div></button>
+ </div><p class="foot">Kompass Schule · Hausaufgaben-Coach · Alle Daten bleiben auf diesem Gerät.</p>`}
+
+function areaView(id){const a=AREAS[id];const tried=triedTypes();
+ return`<button class="back" data-go="">← Start</button><div class="pagehead" style="--ac:${a.ac}"><div><h1 style="color:${a.ac}">${a.name}</h1><p>${a.desc}</p></div></div>
+ <div class="cards">${areaList(id).map((t,i)=>{const n=DB.log.filter(l=>l.ty===t.id&&l.ok).length;return`<button class="card" style="--ac:${a.ac}" data-type="${t.id}"><span class="k"><span>AUFGABE ${i+1}</span><span>${esc(t.kl)}</span></span><h3>${esc(t.name)}</h3><p>${esc(t.short)}</p>${tried.has(t.id)?`<p class="done">✓ ${n}× selbst gelöst</p>`:''}</button>`}).join('')}</div>`}
+
+function typeView(id){const t=TYPES[id],a=AREAS[t.area];const f=formVals[id]||{};if(t.form[0].t==='sel'&&!f.tpl)f.tpl=t.form[0].opts[0][0];
+ const fields=t.form.filter(x=>!x.show||x.show(f)).map(x=>{const lbl=x.k==='p'&&t.id==='prozent'?x.l:x.l;let inp;
+  if(x.t==='sel')inp=`<select id="f-${x.k}" data-f="${x.k}">${x.opts.map(o=>`<option value="${o[0]}"${f[x.k]===o[0]?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  else if(x.t==='area')inp=`<textarea id="f-${x.k}" data-f="${x.k}" placeholder="${esc(x.ph||'')}">${esc(f[x.k]||'')}</textarea>`;
+  else inp=`<input id="f-${x.k}" data-f="${x.k}" value="${esc(f[x.k]||'')}" placeholder="${esc(x.ph||'')}" autocomplete="off" ${/^(add|sub|mul|div|ee|bruch|gleichung)$/.test(id)?'inputmode="text"':''}>`;
+  return`<div class="field"><label for="f-${x.k}">${esc(lbl)}</label>${inp}${x.hint?`<span class="hint">${esc(x.hint)}</span>`:''}</div>`}).join('');
+ const ib=['blue','green','gold','red'],it=['Was ist das?','So geht’s','Worauf achten?','Tipp'];
+ return`<button class="back" data-area="${t.area}">← ${a.name}</button>
+ <div class="pagehead" style="--ac:${a.ac}"><div><h1>${esc(t.name)}</h1><p>${esc(t.kl)} · ${esc(t.short)}</p></div></div>
+ <div class="setup" style="--ac:${a.ac}"><form class="panel formbox" id="setup"><h2>Deine Aufgabe aus dem Heft</h2><p class="sub">Schreib sie hier ab. Ich frage dich dann Schritt für Schritt.</p>${fields}${setupErr?`<p class="err" role="alert">${esc(setupErr)}</p>`:''}
+  <div class="btns"><button class="btn pri" type="submit">Los geht’s</button><button class="btn" type="button" data-practice="${id}">Übungsaufgabe nehmen</button></div></form>
+  <div class="info">${t.info.map((s,i)=>`<div class="ibox ${ib[i]}"><b>${it[i]}</b>${esc(s)}</div>`).join('')}</div></div>`}
+
+function coachView(){const c=cur,t=c.T,a=AREAS[t.area];
+ if(c.done){const msg=c.tips===0&&c.wrong===0?'Ganz ohne Tipp und ohne Fehler – richtig stark!':c.tips===0?'Ganz ohne Tipp – stark!':c.tips<=2?'Mit nur wenig Hilfe. Super gemacht!':'Du bist drangeblieben. Genau so lernt man!';
+  return`<div style="--ac:${a.ac}"><button class="back" data-type="${t.id}">← ${esc(t.name)}</button>
+  <div class="coach" style="margin-top:14px"><section class="panel board"><div class="lbl"><span>DEIN HEFT</span><span>${esc(t.name)}</span></div><div class="heft">${t.view(c.st)}</div></section>
+  <section class="panel win pop"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="color-mix(in srgb,${a.ac} 18%,transparent)"/><path d="M19 33l9 9 17-19" fill="none" stroke="${a.ac}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+   <h2>Geschafft! Du hast es selbst herausgefunden.</h2><p>${msg}</p>
+   <div class="wstats"><div><b>${c.n}</b>Schritte</div><div><b>${c.tips}</b>Tipps</div><div><b>${c.wrong}</b>Fehlversuche</div></div>
+   ${c.st.endNote?`<p>${esc(c.st.endNote)}</p>`:''}<p><b style="color:var(--ink)">Schreib dein Ergebnis jetzt in dein Heft.</b></p>
+   <div class="btns" style="justify-content:center"><button class="btn pri" data-type="${t.id}">Nächste Aufgabe</button><button class="btn" data-practice="${t.id}">Übungsaufgabe</button><button class="btn" data-go="">Start</button></div></section></div></div>`}
+ const s=c.step;let inp='';
+ if(s.kind==='num')inp=`<form class="ansrow" id="ansf"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Deine Antwort" aria-label="Deine Antwort"><button class="btn pri" type="submit">Prüfen</button></form>`;
+ else if(s.kind==='text')inp=`<form class="ansrow" id="ansf"><textarea id="ans" placeholder="Schreib hier …" aria-label="Deine Antwort"></textarea><button class="btn pri" type="submit">Weiter</button></form>`;
+ else if(s.kind==='choice')inp=`<div class="choices">${s.opts.map((o,i)=>`<button data-ch="${i}">${esc(o)}</button>`).join('')}</div>`;
+ else if(s.kind==='tap')inp=`<div class="taps">${s.words.map((w,i)=>`<button data-tap="${i}" aria-pressed="${c.sel.includes(i)}">${esc(w)}</button>`).join('')}</div><div class="btns"><button class="btn pri" data-tapdone="1">Fertig</button></div>`;
+ const tipsHtml=s.tips?`<div class="tipbar">${[0,1,2].map(i=>`<button data-tip="${i}" ${i>c.tipsShown?'disabled':''} class="${i<c.tipsShown?'used':''}">${i<c.tipsShown?'✓ ':''}Tipp ${i+1}</button>`).join('')}</div>${s.tips.slice(0,c.tipsShown).map((x,i)=>`<div class="tip pop"><b>TIPP ${i+1}</b>${esc(x)}</div>`).join('')}`:'';
+ return`<div style="--ac:${a.ac}"><button class="back" data-quit="1">← Aufgabe beenden</button>
+ <div class="coach" style="margin-top:14px">
+  <section class="panel board"><div class="lbl"><span>DEIN HEFT</span><span>${c.src==='uebung'?'Übungsaufgabe':'Deine Aufgabe'}</span></div><div class="heft">${t.view(c.st)}</div></section>
+  <section class="panel talk"><div class="stepline"><span>SCHRITT ${c.n}</span><div class="dots">${c.hist.map(h=>`<i class="${h?'t':''}" title="${h?'mit Tipp':'ohne Tipp'}"></i>`).join('')}</div></div>
+   ${c.fb?`<div class="fb ${c.fb.t} pop" role="status">${esc(c.fb.m)}</div>`:''}
+   <div class="bubble"><span class="av">${IC.coach}</span><div class="q">${s.q}</div></div>
+   ${inp}${tipsHtml}
+  </section></div></div>`}
+
+/* ---------- Coach-Ablauf ---------- */
+const PRAISE=['Richtig!','Genau!','Stimmt!','Super, weiter so!','Richtig – das hast du selbst herausgefunden.'];
+const NOPE=['Noch nicht ganz. Schau nochmal genau hin.','Hm, das passt noch nicht. Prüfe es noch einmal.','Fast! Versuch es nochmal.','Noch nicht. Lass dir Zeit.'];
+function startTask(id,vals,src,item){logAbort();const T=TYPES[id];const st={vals:vals||{},item:item||null,tips:0,trail:[]};
+ cur={T,st,src,gen:T.run(st),step:null,n:0,tipsShown:0,wrongHere:0,tips:0,wrong:0,t0:Date.now(),fb:null,done:false,hist:[],sel:[]};advance(undefined,true);go('coach')}
+function advance(v,first){const r=first?cur.gen.next():cur.gen.next(v);if(r.done){cur.done=true;cur.st.done=true;cur.step=null;DB.log.push({d:Date.now(),ty:cur.T.id,src:cur.src,ok:1,tips:cur.tips,wrong:cur.wrong,steps:cur.n,sec:Math.round((Date.now()-cur.t0)/1000)});save()}else{cur.step=r.value;cur.n++;cur.tipsShown=0;cur.wrongHere=0;cur.st.tips=0;cur.sel=[]}}
+function logAbort(){if(cur&&!cur.done&&cur.n>1){DB.log.push({d:Date.now(),ty:cur.T.id,src:cur.src,ok:0,tips:cur.tips,wrong:cur.wrong,steps:cur.n-1,sec:Math.round((Date.now()-cur.t0)/1000)});save()}}
+function submit(raw){const s=cur.step;let v=raw;
+ if(s.kind==='num'){v=parseNum(raw);if(String(raw).trim()===''){cur.fb={t:'warn',m:'Schreib zuerst deine Antwort in das Feld.'};return render()}if(isNaN(v)){cur.fb={t:'warn',m:'Bitte gib eine Zahl ein (Komma ist erlaubt).'};return render()}}
+ if(s.kind==='text'){v=String(raw).trim();if(!v){cur.fb={t:'warn',m:'Schreib zuerst etwas in das Feld.'};return render()}}
+ let res;try{res=s.ok(v)}catch(e){res=false}
+ if(res===true){stat(s.cat,'n');cur.hist.push(cur.tipsShown>0);const after=typeof s.after==='function'?s.after(v):s.after;cur.fb={t:'ok',m:after||pick(PRAISE)};advance(v)}
+ else{cur.wrong++;cur.wrongHere++;stat(s.cat,'w');let h=null;try{h=s.hint?s.hint(v):null}catch(e){}if(!h&&typeof res==='string')h=res;cur.fb={t:'bad',m:(h||pick(NOPE))+(cur.wrongHere>=2&&cur.tipsShown<3&&s.tips?' Hol dir ruhig den nächsten Tipp.':'')}}
+ save();render()}
+
+/* ---------- Elternbereich ---------- */
+function gateView(){return`<div style="--ac:var(--e)"><button class="back" data-go="">← Start</button><div class="panel gate"><span class="ic" style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--e) 18%,transparent);color:var(--e)">${IC.eltern}</span><h2 style="font-size:24px">Elternbereich</h2>
+ ${DB.set.pin?`<p class="small">Bitte die PIN eingeben.</p><form id="pinf" style="width:100%;display:flex;gap:8px"><input id="pin" inputmode="numeric" maxlength="6" type="password" autocomplete="off" style="flex:1;font:700 22px 'JetBrains Mono',monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:center" aria-label="PIN"><button class="btn pri" style="--ac:var(--e)">Öffnen</button></form>${setupErr?`<p class="err">${esc(setupErr)}</p>`:''}`
+ :`<p class="small">Für Eltern: Halte den Knopf zwei Sekunden lang gedrückt. Im Elternbereich können Sie auch eine PIN festlegen.</p><div class="hold" id="hold" role="button" tabindex="0"><i></i><span>Gedrückt halten</span></div>`}</div></div>`}
+
+function demoDB(){const now=Date.now(),log=[],ty=['add','add','sub','sub','sub','ee','ee','div','div','sach','dass','gross','gross','doppelt','zeit','wortart'];for(let i=0;i<46;i++){const t=ty[i%ty.length];log.push({d:now-Math.floor(i*0.3)*864e5-i*3e6,ty:t,src:i%3?'eigen':'uebung',ok:i%9?1:0,tips:t==='sub'||t==='div'?rnd(1,4):rnd(0,2),wrong:t==='sub'?rnd(1,3):rnd(0,2),steps:rnd(3,12),sec:rnd(90,420)})}
+ return{log,cats:{sub_mit:{n:38,w:21,t:17},div_passt:{n:22,w:11,t:9},d_gross:{n:18,w:7,t:6},sa_rechenart:{n:9,w:3,t:4},add_uebertrag:{n:30,w:5,t:3},ee_mal:{n:25,w:4,t:3},add_spalte:{n:40,w:3,t:2},d_dass:{n:10,w:1,t:1},g_zeit:{n:12,w:2,t:1}}}}
+
+function elternView(){const D=demo?demoDB():DB;const L=D.log;const name=DB.set.name||'Ihr Kind';
+ const settings=`<section class="panel sec" style="margin-top:14px"><h2>Einstellungen</h2><p class="sub">Alles wird nur auf diesem Gerät gespeichert. Es gibt kein Konto und keine Übertragung.</p>
+  <div class="set"><div class="field"><label for="s-name">Name des Kindes (optional)</label><input id="s-name" value="${esc(DB.set.name)}" placeholder="z. B. Mia" maxlength="20"></div>
+  <div class="field"><label for="s-sub">Minus-Verfahren der Schule</label><select id="s-sub"><option value="ueb"${DB.set.sub!=='entb'?' selected':''}>Mit Übertrag (unten +1)</option><option value="entb"${DB.set.sub==='entb'?' selected':''}>Entbündeln (oben −1)</option></select></div>
+  <div class="field"><label for="s-pin">PIN für den Elternbereich (4–6 Ziffern)</label><input id="s-pin" inputmode="numeric" maxlength="6" placeholder="${DB.set.pin?'PIN ist gesetzt – neu eingeben zum Ändern':'leer = Gedrückthalten'}"></div></div>
+  <div class="btns"><button class="btn pri" style="--ac:var(--e)" data-saveset="1">Speichern</button>${DB.set.pin?'<button class="btn" data-nopin="1">PIN entfernen</button>':''}<button class="btn" data-del="1" style="${confirmDel?'border-color:var(--bad);color:var(--bad)':''}">${confirmDel?'Wirklich alle Lerndaten löschen?':'Lerndaten löschen'}</button>${confirmDel?'<button class="btn" data-delno="1">Abbrechen</button>':''}</div>
+  <p class="small" id="setmsg"></p></section>`;
+ const head=`<div style="--ac:var(--e)"><button class="back" data-go="">← Start</button><div class="pagehead"><div><h1 style="color:var(--e)">Elternbereich</h1><p>Hier sehen Sie, wo ${esc(name)} öfter hängen bleibt – und wie Sie helfen können.</p></div><button class="btn" data-lock="1">Sperren</button></div>`;
+ if(!L.length&&!demo)return head+`<section class="panel empty"><h2>Noch keine Daten</h2><p>Sobald ${esc(name)} Aufgaben mit dem Coach löst, sehen Sie hier die Stolperstellen, die Aktivität der letzten 14 Tage und Hinweise zum Helfen.</p><button class="btn" data-demo="1">Beispiel ansehen</button></section>${settings}</div>`;
+ const wk=L.filter(l=>Date.now()-l.d<7*864e5),ok=L.filter(l=>l.ok),tipsAvg=ok.length?ok.reduce((a,l)=>a+l.tips,0)/ok.length:0,mins=Math.round(wk.reduce((a,l)=>a+l.sec,0)/60);
+ const cats=Object.entries(D.cats).filter(([k,c])=>CATS[k]&&(c.w+c.t)>=2).map(([k,c])=>({k,c,score:(c.w+c.t)/Math.max(c.n,1)})).sort((a,b)=>b.score-a.score).slice(0,6);const mx=Math.max(1,...cats.map(x=>x.score));
+ const days=Array.from({length:14},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);const n=L.filter(l=>{const x=new Date(l.d);x.setHours(0,0,0,0);return x.getTime()===d.getTime()}).length;return{d,n}});const dm=Math.max(1,...days.map(x=>x.n));
+ const per={};L.forEach(l=>{const p=per[l.ty]||(per[l.ty]={n:0,ok:0,t:0,w:0});p.n++;p.ok+=l.ok;p.t+=l.tips;p.w+=l.wrong});
+ const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+ return head+(demo?`<div class="demo"><span><b>Beispieldaten</b> – so sieht es aus, wenn schon geübt wurde. Nichts davon ist gespeichert.</span><button class="btn" data-demo="0">Beispiel schließen</button></div>`:'')+
+ `<div class="kpis"><div class="panel kpi"><b>${wk.length}</b><span>Aufgaben in 7 Tagen</span></div><div class="panel kpi"><b>${L.length?Math.round(ok.length/L.length*100):0} %</b><span>bis zum Ende selbst gelöst</span></div><div class="panel kpi"><b>${fmt(Math.round(tipsAvg*10)/10)}</b><span>Tipps pro Aufgabe (Ø)</span></div><div class="panel kpi"><b>${mins} min</b><span>Lernzeit in 7 Tagen</span></div></div>
+ <div class="egrid"><section class="panel sec"><h2>Hier bleibt ${esc(name)} öfter hängen</h2><p class="sub">Je länger der Balken, desto mehr Fehlversuche und Tipps pro Schritt.</p>
+  <div class="stum">${cats.length?cats.map(x=>{const C=CATS[x.k],ac=AREAS[C[1]].ac;return`<div class="srow" style="--ac:${ac}"><span class="nm">${esc(C[0])}<small>${AREAS[C[1]].name}</small></span><span class="val">${x.c.w} Fehler · ${x.c.t} Tipps</span><div class="bar"><i style="width:${x.score/mx*100}%"></i></div><div class="adv"><b style="color:var(--ink)">So helfen Sie:</b> ${esc(C[2])}</div></div>`}).join(''):'<p class="small">Noch keine deutlichen Stolperstellen. Prima!</p>'}</div></section>
+  <div style="display:flex;flex-direction:column;gap:14px"><section class="panel sec"><h2>Die letzten 14 Tage</h2><p class="sub">Bearbeitete Aufgaben pro Tag</p><div class="days">${days.map(x=>`<div title="${x.n} Aufgaben"><i class="${x.n?'':'z'}" style="height:${x.n/dm*100}%"></i><span>${WD[x.d.getDay()]}</span></div>`).join('')}</div></section>
+  <section class="panel sec"><h2>Nach Aufgabentyp</h2><div class="scroll"><table class="tt"><thead><tr><th>Typ</th><th class="n">Aufg.</th><th class="n">Ø Tipps</th><th class="n">Fehler</th></tr></thead><tbody>${Object.entries(per).sort((a,b)=>b[1].n-a[1].n).map(([k,p])=>`<tr><td>${esc(TYPES[k]?TYPES[k].name:k)}</td><td class="n">${p.n}</td><td class="n">${fmt(Math.round(p.t/p.n*10)/10)}</td><td class="n">${p.w}</td></tr>`).join('')}</tbody></table></div></section></div></div>
+ <p class="small" style="margin-top:12px">Gut zu wissen: Tipps sind kein Fehler. Sie zeigen nur, wo noch Übung hilft. Loben Sie das Dranbleiben, nicht nur das Ergebnis.</p>`+settings+'</div>'}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.themeSet){DB.set.theme=d.themeSet;applyTheme();save();return}
+ if(b.tagName==='A'&&(d.type||d.go!=null))e.preventDefault();
+ if(d.go!=null){if(view==='coach')logAbort(),cur=null;setupErr='';return go(d.go||'home')}
+ if(d.area){if(view==='coach')logAbort(),cur=null;return go('area',d.area)}
+ if(d.type){if(view==='coach'&&!cur.done)logAbort();if(view==='coach')cur=null;setupErr='';return go('type',d.type)}
+ if(d.practice){const t=TYPES[d.practice];const ex=t.example();setupErr='';if(ex.item)return startTask(t.id,{},'uebung',ex.item);const v=t.parse(ex);return startTask(t.id,v,'uebung')}
+ if(d.random){const ids=Object.keys(TYPES);const t=TYPES[pick(ids)];const ex=t.example();if(ex.item)return startTask(t.id,{},'uebung',ex.item);return startTask(t.id,t.parse(ex),'uebung')}
+ if(d.quit){const id=cur.T.id;logAbort();cur=null;return go('type',id)}
+ if(d.ch!=null&&cur&&cur.step){return submit(cur.step.opts[+d.ch])}
+ if(d.tap!=null){const i=+d.tap;cur.sel=cur.sel.includes(i)?cur.sel.filter(x=>x!==i):[...cur.sel,i];b.setAttribute('aria-pressed',cur.sel.includes(i));return}
+ if(d.tapdone){return submit(cur.sel.map(i=>cur.step.words[i]))}
+ if(d.tip!=null){const i=+d.tip;if(i===cur.tipsShown&&i<3){cur.tipsShown++;cur.tips++;cur.st.tips=cur.tipsShown;stat(cur.step.cat,'t');save();render();const tl=document.querySelectorAll('.tip');if(tl.length)tl[tl.length-1].scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+ if(d.demo!=null){demo=d.demo==='1';return render()}
+ if(d.lock){unlocked=false;demo=false;return go('home')}
+ if(d.saveset){DB.set.name=$('#s-name').value.trim().slice(0,20);DB.set.sub=$('#s-sub').value;const p=$('#s-pin').value.trim();if(p){if(!/^\d{4,6}$/.test(p)){$('#setmsg').textContent='Die PIN muss aus 4 bis 6 Ziffern bestehen.';return}DB.set.pin=p}save();render();const m=$('#setmsg');if(m)m.textContent='Gespeichert.';return}
+ if(d.nopin){DB.set.pin='';save();render();return}
+ if(d.del){if(!confirmDel){confirmDel=true;return render()}DB.log=[];DB.cats={};confirmDel=false;save();return render()}
+ if(d.delno){confirmDel=false;return render()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='ansf'){return submit($('#ans').value)}
+ if(f.id==='setup'){const t=TYPES[param];const vals=formVals[param]||{};f.querySelectorAll('[data-f]').forEach(x=>vals[x.dataset.f]=x.value);if(t.form[0].t==='sel'&&!vals.tpl)vals.tpl=t.form[0].opts[0][0];formVals[param]=vals;const r=t.parse(vals);if(typeof r==='string'){setupErr=r;return render()}if(typeof r==='function'){setupErr=r();return render()}setupErr='';return startTask(t.id,r,'eigen')}
+ if(f.id==='pinf'){if($('#pin').value===DB.set.pin){unlocked=true;setupErr='';render()}else{setupErr='Die PIN stimmt nicht.';render()}}
+});
+document.addEventListener('input',e=>{const x=e.target;if(x.id==='sq')return renderSide();if(x.dataset.f&&view==='type'){const v=formVals[param]||(formVals[param]={});v[x.dataset.f]=x.value}});
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset.f==='tpl'&&view==='type'){(formVals[param]||(formVals[param]={})).tpl=x.value;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'&&e.target.tagName==='TEXTAREA'&&!e.shiftKey){e.preventDefault();submit(e.target.value)}if(view==='coach'&&cur&&cur.step&&cur.step.kind==='choice'&&/^[1-5]$/.test(e.key)&&!/INPUT|TEXTAREA/.test(e.target.tagName)){const o=cur.step.opts[+e.key-1];if(o)submit(o)}});
+let holdT=null;
+function holdStart(e){const h=e.target.closest('#hold');if(!h)return;e.preventDefault();const bar=h.querySelector('i');const t0=Date.now();clearInterval(holdT);holdT=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/2000);bar.style.width=p*100+'%';if(p>=1){clearInterval(holdT);unlocked=true;render()}},30)}
+function holdEnd(){clearInterval(holdT);const b=document.querySelector('#hold i');if(b&&!unlocked)b.style.width='0'}
+document.addEventListener('pointerdown',holdStart);document.addEventListener('pointerup',holdEnd);document.addEventListener('pointercancel',holdEnd);document.addEventListener('pointerleave',holdEnd);
+window.addEventListener('hashchange',()=>{if(view==='coach'&&cur&&!cur.done)return;fromHash()});
+window.HC={TYPES,startTask,get cur(){return cur},submit,parseNum};
+fromHash();renderSide();
+if('serviceWorker' in navigator&&/kompassapps\.de$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
